@@ -967,7 +967,7 @@ function renderNew(){
     restoreDraft();
     renderPresets();
   }
-  patchForm();
+  patchForm(); updateSizeHints();
 }
 function formHTML(){
   return `
@@ -1054,7 +1054,7 @@ function readForm(){
     planner:v('f-planner'), company: v('f-company') === OTHER_BU ? v('f-company-other') : v('f-company'), title:v('f-title'),
     category:($('input[name="f-cat"]:checked')?.value) || '',
     channels:$$('#f-channels input:checked').map(i => i.value),
-    ...(() => { const items = readItems($('#f-items')); const specsNote = v('f-specs-note'); return {items, specsNote, specs:specsText(items, specsNote)}; })(),
+    ...(() => { const items = readItems($('#f-items')); const specsNote = v('f-specs-note'); return {items, specsNote, specs:specsText(items, specsNote, isPhysical(($('input[name="f-cat"]:checked')?.value) || '', $$('#f-channels input:checked').map(i => i.value)))}; })(),
     qty:itemsTotal(readItems($('#f-items'))),
     briefDate:v('f-brief'), dueDate:v('f-due'), launchDate:v('f-launch'),
     ...(() => { const fp = readLinks($('#f-paths')), rl = readLinks($('#f-links')); return {filePaths:fp, refLinks:rl, filePath:fp[0] || '', refLink:rl[0] || ''}; })(),
@@ -1356,7 +1356,7 @@ function itemRowHTML(it){
   it = it || {};
   return `<div class="it-row">
     <input type="text" class="it-name" list="item-names" placeholder="版位／項目，例：官網 Banner" value="${esc(it.name || '')}" aria-label="版位或項目">
-    <input type="text" class="it-size mono" placeholder="1200×828" value="${esc(it.size || '')}" aria-label="尺寸（px）">
+    <input type="text" class="it-size mono" placeholder="1200×828 或 A5、148×210mm" value="${esc(it.size || '')}" aria-label="尺寸（數位預設 px，實體輸出預設 mm）">
     <input type="number" class="it-qty" min="1" step="1" inputmode="numeric" placeholder="數量" value="${it.qty ?? ''}" aria-label="數量">
     <input type="text" class="it-note" placeholder="備註（選填）" value="${esc(it.note || '')}" aria-label="備註">
     <button type="button" class="it-del" data-act="item-del" aria-label="移除這筆規格">×</button>
@@ -1365,13 +1365,22 @@ function itemRowHTML(it){
 function itemsEditorHTML(pfx, items){
   const list = Array.isArray(items) && items.length ? items : [{}];
   return `<div class="items" id="${pfx}-items">
-    <div class="it-head" aria-hidden="true"><span>版位／項目</span><span>尺寸（px）</span><span>數量</span><span>備註</span><span></span></div>
+    <div class="it-head" aria-hidden="true"><span>版位／項目</span><span>尺寸 <span class="muted js-size-h" style="font-weight:400">數位填 px 數字；實體請加 mm</span></span><span>數量</span><span>備註</span><span></span></div>
     <div class="it-rows">${list.map(itemRowHTML).join('')}</div>
     <button type="button" class="btn sm" data-act="item-add">＋ 新增一筆規格</button>
   </div>`;
 }
 const itemsTotal = items => Math.max(1, items.reduce((a, it) => a + (it.qty || 1), 0));
-function addItemRow(box){ const wrap = $('.it-rows', box); wrap.insertAdjacentHTML('beforeend', itemRowHTML({})); return wrap.lastElementChild; }
+function addItemRow(box){ const wrap = $('.it-rows', box); wrap.insertAdjacentHTML('beforeend', itemRowHTML({})); updateSizeHints(); return wrap.lastElementChild; }
+// 只有純數字「寬×高」才補 px；已寫 mm、cm、A4、吋等單位的照原樣顯示
+const isPhysical = (cat, chs) => cat === 'print' || (chs || []).includes('實體輸出');
+const sizeLabel = (v, phys) => { v = String(v || '').trim(); return /^\d+(\.\d+)?×\d+(\.\d+)?$/.test(v) ? v + (phys ? 'mm' : ' px') : v; };
+function updateSizeHints(){
+  const box = $('#f-items'); if (!box) return;
+  const phys = isPhysical($('input[name="f-cat"]:checked')?.value, $$('#f-channels input:checked').map(i => i.value));
+  const h = $('.js-size-h', box); if (h) h.textContent = phys ? '實體物：數字預設 mm' : '數位填 px 數字；實體請加 mm';
+  $$('.it-size', box).forEach(i => { i.placeholder = phys ? '148×210 或 A5' : '1200×828'; });
+}
 const normSize = v => String(v || '').trim().replace(/\s*px\s*$/i, '').replace(/(\d)\s*[xX*＊×]\s*(\d)/g, '$1×$2');
 function readItems(box){
   if (!box) return [];
@@ -1380,14 +1389,14 @@ function readItems(box){
     return {name:$('.it-name', r).value.trim(), size:normSize($('.it-size', r).value), qty: q > 0 ? q : null, note:$('.it-note', r).value.trim()};
   }).filter(it => it.name || it.size || it.note || it.qty);
 }
-function specsText(items, note){
-  const lines = items.map(it => [it.name, it.size ? it.size + ' px' : '', it.qty ? '× ' + it.qty : ''].filter(Boolean).join(' ') + (it.note ? `（${it.note}）` : ''));
+function specsText(items, note, phys){
+  const lines = items.map(it => [it.name, sizeLabel(it.size, phys), it.qty ? '× ' + it.qty : ''].filter(Boolean).join(' ') + (it.note ? `（${it.note}）` : ''));
   if (note) lines.push(note);
   return lines.join('\n');
 }
 function itemsViewHTML(r){
   if (!Array.isArray(r.items) || !r.items.length) return `<span class="pre">${esc(r.specs) || '—'}</span>`;
-  return `<table class="it-table"><tbody>${r.items.map(it => `<tr><td>${esc(it.name) || '—'}</td><td class="mono" style="white-space:nowrap">${it.size ? esc(it.size) + ' px' : ''}</td><td class="n">${it.qty ? '× ' + num(it.qty) : ''}</td><td class="muted">${esc(it.note)}</td></tr>`).join('')}</tbody></table>${r.specsNote ? `<p class="pre" style="margin-top:6px">${esc(r.specsNote)}</p>` : ''}`;
+  return `<table class="it-table"><tbody>${r.items.map(it => `<tr><td>${esc(it.name) || '—'}</td><td class="mono" style="white-space:nowrap">${esc(sizeLabel(it.size, isPhysical(r.category, r.channels)))}</td><td class="n">${it.qty ? '× ' + num(it.qty) : ''}</td><td class="muted">${esc(it.note)}</td></tr>`).join('')}</tbody></table>${r.specsNote ? `<p class="pre" style="margin-top:6px">${esc(r.specsNote)}</p>` : ''}`;
 }
 function busyRows(){
   const out = [];
@@ -1635,7 +1644,7 @@ async function saveEdit(ev){
     ...(() => { const fp = readLinks($('#e-paths')), rl = readLinks($('#e-links')); return {filePaths:fp, refLinks:rl, filePath:fp[0] || '', refLink:rl[0] || ''}; })(),
     notes:v('e-notes'),
   };
-  upd.specs = specsText(upd.items, upd.specsNote);
+  upd.specs = specsText(upd.items, upd.specsNote, isPhysical(x.r.category, upd.channels));
   upd.qty = itemsTotal(upd.items);
   const errEl = $('.js-eerr');
   const fail = m => { errEl.hidden = false; errEl.textContent = m; };
@@ -1942,7 +1951,7 @@ function wAuto(x){
   let content;
   const cap = lines => lines.length > 4 ? [...lines.slice(0, 3), `…等 ${lines.length} 項規格`] : lines;
   if (Array.isArray(r.items) && r.items.length){
-    const lines = r.items.map(it => [it.name, it.size, it.qty ? '×' + it.qty : ''].filter(Boolean).join(' '));
+    const lines = r.items.map(it => [it.name, sizeLabel(it.size, isPhysical(r.category, r.channels)), it.qty ? '×' + it.qty : ''].filter(Boolean).join(' '));
     content = cap(lines.length > 1 ? lines.map((l, i) => `${i+1}. ${l}`) : lines).join('\n');
   } else if (r.specs && !x.manual) content = cap(String(r.specs).split(/\n+/).filter(Boolean)).join('\n');
   else content = `${CAT[r.category]?.zh || ''}${num(r.qty, 1) > 1 ? ' ×' + num(r.qty, 1) : ''}`;
@@ -3039,7 +3048,7 @@ document.addEventListener('change', ev => {
     const row = t.closest('.it-row'); const sz = row && $('.it-size', row);
     if (sz && !sz.value.trim()){ const hits = [...new Set(getPresets().filter(x => x[1] === t.value.trim()).map(x => x[2]))]; if (hits.length === 1) sz.value = hits[0]; }
   }
-  if (t.closest('#req-form')){ patchStub(); saveDraft(); }
+  if (t.closest('#req-form')){ patchStub(); saveDraft(); updateSizeHints(); }
 });
 document.addEventListener('input', ev => {
   const t = ev.target;
