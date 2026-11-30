@@ -2179,6 +2179,8 @@ function jobInfo(id, rm){
   };
 }
 // 剩餘工時從今天起分攤到期間內的工作天；鎖定週固定時數，其餘工時排到其他天（總量守恆）
+// 鎖定時數與剩餘工時相差不到半小時視為一致（剩餘工時每天按比例遞減，又以 0.1h 顯示，難免有零頭）
+const LOCK_TOL = 0.5;
 function allocate(j, t){
   const L = j.L, tds = fmtD(t);
   const dueD = parseD(L.window.end) || parseD(j.due);
@@ -2216,9 +2218,9 @@ function allocate(j, t){
   const rest = remNow - locked; let unplaced = 0;
   if (rest > 0.01){
     if (free.length) free.forEach(ds => { map[ds] = (map[ds] || 0) + rest / free.length; });
-    else { const last = days[days.length - 1]; map[last] = (map[last] || 0) + rest; unplaced = rest; }
+    else { const last = days[days.length - 1]; map[last] = (map[last] || 0) + rest; unplaced = rest >= LOCK_TOL ? rest : 0; }
   }
-  return {map, remNow, start:fmtD(startD), end:fmtD(dueD), overdue, lockOver:rest < -0.01, unplaced, reported};
+  return {map, remNow, start:fmtD(startD), end:fmtD(dueD), overdue, lockOver:rest <= -LOCK_TOL, unplaced, reported};
 }
 function capData(override){
   const t = today0(), tds = fmtD(t);
@@ -2264,7 +2266,7 @@ function capAttention(C){
   const out = [];
   C.jobs.filter(j => j.overdue).forEach(j => out.push({id:j.id, t:`「${j.title}」已過完稿日（${showD(j.due)}）仍未完成`, a:'回報剩餘工時，或調整完稿日'}));
   C.jobs.filter(j => j.lockOver).forEach(j => out.push({id:j.id, t:`「${j.title}」鎖定的時數超過剩餘工時`, a:'調低鎖定時數'}));
-  C.jobs.filter(j => j.unplaced > 0.01).forEach(j => out.push({id:j.id, t:`「${j.title}」鎖定後還有 ${hrs(j.unplaced)}h 排不進去`, a:'調整鎖定或延後完稿日'}));
+  C.jobs.filter(j => j.unplaced >= LOCK_TOL).forEach(j => out.push({id:j.id, t:`「${j.title}」鎖定後還有 ${hrs(j.unplaced)}h 排不進去`, a:'調整鎖定或延後完稿日'}));
   const over = C.weeks.flatMap(w => w.days).filter(d => d.cap > 0 && d.load / d.cap > 1.0001);
   if (over.length) out.push({t:`${over.length} 天的已排時數超過可用時數（${over.slice(0, 4).map(d => showD(d.d)).join('、')}${over.length > 4 ? '…' : ''}）`, a:'鎖定時數或與企劃協調完稿日'});
   const sug = allJobs(C).filter(j => !j.confirmed).length;
