@@ -1955,17 +1955,18 @@ function wAuto(x){
     content = cap(lines.length > 1 ? lines.map((l, i) => `${i+1}. ${l}`) : lines).join('\n');
   } else if (r.specs && !x.manual) content = cap(String(r.specs).split(/\n+/).filter(Boolean)).join('\n');
   else content = `${CAT[r.category]?.zh || ''}${num(r.qty, 1) > 1 ? ' ×' + num(r.qty, 1) : ''}`;
+  const L = S.load.has(x.id) ? normLoad(S.load.get(x.id)) : null;
+  const finished = x.status === 'Done' || (isActive(x.status) && (DONE_STAGES.includes(t.stage) || (L && L.progress === 100)));
   let status;
-  if (x.status === 'Done') status = 'done';
+  if (finished) status = 'done';
   else if (x.status === 'Delay') status = 'delay';
   else if (x.status === 'Postponed') status = 'postponed';
   else if (x.status === 'Open' && !t.stage) status = 'not started';
   else { const d = parseD(r.dueDate); status = d && d < today0() ? 'delay' : 'on time'; }
-  const L = S.load.has(x.id) ? normLoad(S.load.get(x.id)) : null;
-  const pct = L && L.progress != null && L.progress !== '' && isActive(x.status) ? `（${L.progress}%）` : '';
+  const pct = !finished && L && L.progress != null && L.progress !== '' && isActive(x.status) ? `（${L.progress}%）` : '';
   const progress = x.status === 'Done' ? (t.stage || '已交件') : (t.stage || (pct ? '製作中' : '-')) + pct;
   let next = '-';
-  if (isActive(x.status) && x.status !== 'Postponed'){
+  if (!finished && isActive(x.status) && x.status !== 'Postponed'){
     const fri = parseD(S.weekFri) || nextFriday(); const d = parseD(t.eta || r.dueDate);
     if (d && d <= fri) next = '完稿交件';
     else if (d && d <= addDays(fri, 7)) next = `${d.getMonth() + 1}/${d.getDate()} 完稿`;
@@ -1978,7 +1979,7 @@ function weeklyRows(){
   return allRows(true).filter(x => !x.gone && x.status !== 'Withdrawn' && x.status !== 'Cancel')
     .filter(x => !(x.k && x.k.weekly && x.k.weekly.hide))
     .filter(x => { if (isActive(x.status)) return true; if (x.status === 'Done'){ const d = parseD(x.t.deliveredDate); return d && d >= from && d <= fri; } return false; })
-    .map(x => { const a = wAuto(x); const w = (x.k && x.k.weekly) || {}; const v = {}; for (const k of Object.keys(a)) v[k] = (w[k] !== undefined && w[k] !== '') ? w[k] : a[k]; return {x, v, a}; })
+    .map(x => { const a = wAuto(x); const w = (x.k && x.k.weekly) || {}; const v = {}; for (const k of Object.keys(a)) v[k] = (w[k] !== undefined && w[k] !== '') ? w[k] : a[k]; if (v.status === 'done' && !(w.next !== undefined && w.next !== '')) v.next = a.next = '-'; return {x, v, a}; })
     .sort((p, q) => (order(p.v.type) - order(q.v.type)) || String(p.x.r.dueDate || '9999').localeCompare(String(q.x.r.dueDate || '9999')));
 }
 function renderWeekly(){
