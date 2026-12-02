@@ -1003,7 +1003,7 @@ function formHTML(){
           <div class="pgroups js-presets"></div>
         </div>
         <div class="field"><span class="lbl req">設計需求明細</span>
-          <span class="hint">一筆一個規格。點上方尺寸會自動帶入；不在清單裡的直接輸入。數量、備註可留空，在最後一格按 Enter 會新增一筆。</span>
+          <span class="hint">一筆一個規格。點上方尺寸會自動帶入；不在清單裡的直接輸入。版位、尺寸、數量必填，備註可留空；尺寸沒有固定可填「不限」或「待確認」。在最後一格按 Enter 會新增一筆。</span>
           ${itemsEditorHTML('f', null)}
           <span class="err" data-err="specs" hidden></span>
         </div>
@@ -1012,7 +1012,7 @@ function formHTML(){
         </div>
         <div class="field"><span class="lbl">數量合計</span>
           <div style="display:flex;align-items:baseline;gap:6px"><b class="js-sum" style="font-size:20px">1</b><span class="js-unit muted">件</span></div>
-          <span class="hint">由上方規格自動加總，沒填數量的規格以 1 計算。</span>
+          <span class="hint">由上方規格的數量自動加總。</span>
         </div>
       </section>
 
@@ -1140,6 +1140,7 @@ function validate(f){
   if (!f.category) e.category = '請選擇需求類別';
   if (!f.channels.length) e.channels = '請至少選一個版位';
   if (!f.specs) e.specs = '請至少填一筆規格，或在「其他說明」描述需求';
+  else { const g = itemGaps(f.items || []); if (g.length) e.specs = '規格請填完整：' + itemGapMsg(g); }
   if (!parseD(f.briefDate)) e.brief = '請選擇資料提供日';
   if (!parseD(f.dueDate)) e.due = '請選擇完稿日';
   const li = leadInfo(f.briefDate, f.dueDate);
@@ -1150,7 +1151,9 @@ function validate(f){
 function showErrors(e){
   const sec = $('#v-new');
   $$('[data-err]', sec).forEach(el => { const m = e[el.dataset.err]; el.hidden = !m; el.textContent = m || ''; });
-  const firstItem = $('#f-items .it-name'); if (firstItem) firstItem.setAttribute('aria-invalid', e.specs ? 'true' : 'false');
+  const its = readItems($('#f-items'));
+  if (its.length) markItemGaps($('#f-items'), e.specs ? its : its.map(() => ({name:1, size:1, qty:1})));
+  else { const firstItem = $('#f-items .it-name'); if (firstItem) firstItem.setAttribute('aria-invalid', e.specs ? 'true' : 'false'); }
   const fp0 = $('#f-paths .lk-in'); if (fp0) fp0.setAttribute('aria-invalid', e.path ? 'true' : 'false');
   const map = {planner:'f-planner', title:'f-title', brief:'f-brief', due:'f-due'};
   for (const [k, id] of Object.entries(map)){ const el = $('#' + id); if (el) el.setAttribute('aria-invalid', e[k] ? 'true' : 'false'); }
@@ -1357,7 +1360,7 @@ function itemRowHTML(it){
   return `<div class="it-row">
     <input type="text" class="it-name" list="item-names" placeholder="版位／項目，例：官網 Banner" value="${esc(it.name || '')}" aria-label="版位或項目">
     <input type="text" class="it-size mono" placeholder="1200×828 或 A5、148×210mm" value="${esc(it.size || '')}" aria-label="尺寸（數位預設 px，實體輸出預設 mm）">
-    <input type="number" class="it-qty" min="1" step="1" inputmode="numeric" placeholder="數量" value="${it.qty ?? ''}" aria-label="數量">
+    <input type="number" class="it-qty" min="1" step="1" inputmode="numeric" placeholder="數量" value="${it.qty ?? ''}" aria-label="數量（必填）">
     <input type="text" class="it-note" placeholder="備註（選填）" value="${esc(it.note || '')}" aria-label="備註">
     <button type="button" class="it-del" data-act="item-del" aria-label="移除這筆規格">×</button>
   </div>`;
@@ -1365,7 +1368,7 @@ function itemRowHTML(it){
 function itemsEditorHTML(pfx, items){
   const list = Array.isArray(items) && items.length ? items : [{}];
   return `<div class="items" id="${pfx}-items">
-    <div class="it-head" aria-hidden="true"><span>版位／項目</span><span>尺寸 <span class="muted js-size-h" style="font-weight:400">數位填 px 數字；實體請加 mm</span></span><span>數量</span><span>備註</span><span></span></div>
+    <div class="it-head" aria-hidden="true"><span class="req">版位／項目</span><span class="req">尺寸 <span class="muted js-size-h" style="font-weight:400">數位填 px 數字；實體請加 mm</span></span><span class="req">數量</span><span>備註</span><span></span></div>
     <div class="it-rows">${list.map(itemRowHTML).join('')}</div>
     <button type="button" class="btn sm" data-act="item-add">＋ 新增一筆規格</button>
   </div>`;
@@ -1382,6 +1385,17 @@ function updateSizeHints(){
   $$('.it-size', box).forEach(i => { i.placeholder = phys ? '148×210 或 A5' : '1200×828'; });
 }
 const normSize = v => String(v || '').trim().replace(/\s*px\s*$/i, '').replace(/(\d)\s*[xX*＊×]\s*(\d)/g, '$1×$2');
+function itemGaps(items){
+  const out = [];
+  items.forEach((it, i) => { const miss = [!it.name && '版位／項目', !it.size && '尺寸', !it.qty && '數量'].filter(Boolean); if (miss.length) out.push({i, miss}); });
+  return out;
+}
+function itemGapMsg(g){ return g.slice(0, 3).map(x => `第 ${x.i + 1} 筆缺${x.miss.join('、')}`).join('；') + (g.length > 3 ? `…等 ${g.length} 筆` : '') + '（尺寸沒有固定可填「不限」或「待確認」）'; }
+function markItemGaps(box, items){
+  if (!box) return;
+  const rows = $$('.it-row', box).filter(r => ['.it-name','.it-size','.it-qty','.it-note'].some(c => $(c, r).value.trim()));
+  rows.forEach((r, i) => { const it = items[i] || {}; $('.it-name', r).setAttribute('aria-invalid', String(!it.name)); $('.it-size', r).setAttribute('aria-invalid', String(!it.size)); $('.it-qty', r).setAttribute('aria-invalid', String(!it.qty)); });
+}
 function readItems(box){
   if (!box) return [];
   return $$('.it-row', box).map(r => {
@@ -1649,6 +1663,7 @@ async function saveEdit(ev){
   const errEl = $('.js-eerr');
   const fail = m => { errEl.hidden = false; errEl.textContent = m; };
   if (!upd.title || !upd.specs) return fail('名稱與需求明細不能空白');
+  { const g = itemGaps(upd.items); markItemGaps($('#e-items'), upd.items); if (g.length) return fail('規格請填完整：' + itemGapMsg(g)); }
   if (!parseD(upd.briefDate) || !parseD(upd.dueDate)) return fail('請填寫資料提供日與完稿日');
   if (!upd.filePaths.length) return fail('請至少填一個檔案路徑');
   if (upd.briefDate !== x.r.briefDate || upd.dueDate !== x.r.dueDate){
