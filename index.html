@@ -123,6 +123,37 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .cat:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .cat:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .cats.invalid .cat{border-color:var(--st-crit)}
+.blks{display:grid;gap:14px}
+.blk{display:grid;gap:16px;border:1px solid var(--line-2);border-radius:12px;padding:16px;background:var(--surface)}
+.blks>.blk:only-child{border:0;padding:0;border-radius:0}
+.blks>.blk:only-child>.blk-h{display:none}
+.blk-h{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.blk-n{font-size:14px}
+.blk-cat{font-size:13px;color:var(--ink-3)}
+.cat-wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cat-wrap>.cats{flex:1 1 100%}
+.cat-wrap>.cats.picked{flex:0 1 320px}
+.cats.picked{grid-template-columns:1fr}
+.cats.picked .cat:not(:has(input:checked)){display:none}
+.blk-foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--ink-2)}
+.blk-foot .js-sum{font-size:16px;color:var(--ink)}
+.add-blk{justify-self:start;border-style:dashed}
+.stub-blks{display:grid;gap:6px;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.stub-blk{display:flex;align-items:center;gap:8px;font-size:13px}
+.stub-blk .sb-cat{flex:1;min-width:0}
+.ok-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ok-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.ok-no{font-size:18px;font-weight:600;letter-spacing:.03em}
+.notice.js-append{flex-wrap:wrap;align-items:center}
+.row.pj{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent) 50%,transparent)}
+.row.pj-join{border-bottom-color:color-mix(in srgb,var(--line) 40%,transparent)}
+.tag.pj{border-style:dashed}
+.pj-list{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pj-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.pj-item:last-child{border-bottom:0}
+.pj-item:hover{background:var(--surface-2)}
+.pj-item.on{background:var(--accent-soft);cursor:default}
+.pj-item .mono{font-size:12.5px;color:var(--ink-2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative;display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;background:var(--surface);user-select:none}
 .chip input{position:absolute;opacity:0;pointer-events:none}
@@ -224,13 +255,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .it-row input{padding:7px 9px;font-size:14px}
 .it-del{appearance:none;border:1px solid var(--line-2);background:var(--surface);border-radius:8px;width:34px;height:36px;cursor:pointer;color:var(--ink-3);font-size:17px;line-height:1}
 .it-del:hover{color:var(--crit-ink);border-color:var(--st-crit)}
+.it-sz{position:relative;min-width:0;display:grid}
+.it-sz:has(.it-unit:not([hidden])) .it-size{padding-right:46px}
+.it-unit{position:absolute;right:5px;top:50%;transform:translateY(-50%);appearance:none;border:1px solid var(--line-2);background:var(--surface-2);border-radius:6px;height:26px;min-width:36px;padding:0 6px;font:600 12px/1 var(--f-mono);color:var(--ink);cursor:pointer}
+.it-unit.auto{color:var(--ink-3);border-style:dashed}
+.it-unit:hover{border-color:var(--accent);color:var(--accent)}
 .items>.btn{justify-self:start}
 .it-table{width:100%;min-width:0;font-size:13px}
 .it-table td{padding:5px 8px}
 @media (max-width:640px){
   .it-head{display:none}
   .it-row{grid-template-columns:minmax(0,1fr) 84px 34px;grid-template-areas:"name name del" "size qty qty" "note note note";padding:10px;border:1px solid var(--line);border-radius:10px}
-  .it-name{grid-area:name}.it-size{grid-area:size}.it-qty{grid-area:qty}.it-note{grid-area:note}.it-del{grid-area:del}
+  .it-name{grid-area:name}.it-sz{grid-area:size}.it-qty{grid-area:qty}.it-note{grid-area:note}.it-del{grid-area:del}
 }
 /* sortable headers */
 .sorth{appearance:none;border:0;background:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-align:left}
@@ -801,7 +837,7 @@ function genId(){
 async function nextSerial(at){
   const n0 = at || new Date(); const ym = `${String(n0.getFullYear()).slice(2)}${pad(n0.getMonth()+1)}`;
   const ref = S.db.doc('counters/' + ym);
-  const re = new RegExp('^' + ym + '-(\\d{3,})$');
+  const re = new RegExp('^' + ym + '-(\\d{3,})(?:-\\d+)?$');
   const existingMax = () => Math.max(0, ...[...S.requests.values(), ...[...S.kpi.values()].map(k => k.snapshot || {})].map(r => { const m = re.exec(String(r.no || '')); return m ? +m[1] : 0; }));
   if (S.db.nextCounter){ const n = await S.db.nextCounter(ym, existingMax()); return `${ym}-${String(n).padStart(3, '0')}`; }
   const holder = S.uid || ('v' + Math.random().toString(36).slice(2));
@@ -969,15 +1005,41 @@ function renderNew(){
   }
   patchForm(); updateSizeHints();
 }
+/* 一次填寫、自動拆單：一個專案可以有多個「製作物」，每塊一個類別，送出後各自成為一張需求單 */
+let BLK_N = 0;
+const formBlocks = () => $$('#f-blks > .blk');
+function blockHTML(d){
+  d = d || {}; const bid = ++BLK_N; const cat = d.category || '';
+  const own = !!(d.ownDue || d.ownLaunch);
+  return `<div class="blk" data-bid="${bid}">
+    <div class="blk-h"><b class="blk-n">製作物</b><span class="blk-cat"></span><span class="grow"></span><button type="button" class="btn sm" data-act="blk-del">移除</button></div>
+    <div class="field"><span class="lbl req">需求類別</span>
+      <div class="cat-wrap"><div class="cats${cat ? ' picked' : ''}" role="radiogroup" aria-label="需求類別">${CATS.filter(c => !c.ownerOnly).map(c => `<label class="cat"><input type="radio" class="b-cat" name="f${bid}-cat" value="${c.k}" ${c.k === cat ? 'checked' : ''}><b>${esc(c.zh)}</b><small>${esc(c.desc)}</small></label>`).join('')}</div><button type="button" class="btn sm" data-act="blk-cat" ${cat ? '' : 'hidden'}>更換類別</button></div>
+      <span class="err" data-err="b${bid}.category" hidden></span></div>
+    <div class="field"><span class="lbl req">使用區域／版位</span><div class="chips b-chips">${chipsHTML('f' + bid, d.channels || [])}</div><span class="err" data-err="b${bid}.channels" hidden></span></div>
+    <div class="field"><span class="lbl">常用尺寸快速帶入</span><div class="pgroups js-presets"></div></div>
+    <div class="field"><span class="lbl req">設計需求明細</span>
+      <span class="hint">一筆一個規格。點上方尺寸會自動帶入；不在清單裡的直接輸入。版位、尺寸、數量必填，備註可留空；尺寸沒有固定可填「不限」或「待確認」。在最後一格按 Enter 會新增一筆。</span>
+      ${itemsEditorHTML('f' + bid, Array.isArray(d.items) && d.items.length ? d.items : null)}
+      <span class="err" data-err="b${bid}.specs" hidden></span></div>
+    <div class="field"><label for="f${bid}-note">其他說明</label><textarea id="f${bid}-note" class="b-note" rows="2" placeholder="選填：共通的文字內容、風格方向、特殊需求">${esc(d.specsNote || '')}</textarea></div>
+    <div class="blk-foot"><span>數量合計 <b class="js-sum">1</b> <span class="js-unit">件</span></span><span class="js-bdue"></span><button type="button" class="btn sm" data-act="blk-dates">${own ? '改回同專案日期' : '這項另訂日期'}</button></div>
+    <div class="row2 b-dates" ${own ? '' : 'hidden'}>
+      <div class="field"><label for="f${bid}-due">這項的完稿日</label><input type="date" id="f${bid}-due" class="b-due" value="${esc(d.ownDue || '')}"><span class="hint">留空＝同專案完稿日</span></div>
+      <div class="field"><label for="f${bid}-launch">這項的上線／活動日</label><input type="date" id="f${bid}-launch" class="b-launch" value="${esc(d.ownLaunch || '')}"><span class="hint">選填，留空＝同專案</span></div>
+    </div>
+  </div>`;
+}
 function formHTML(){
   return `
-  <div class="page-head"><div><h2>填寫設計需求</h2><p class="sub">送出後可在「進度看板」追蹤製作狀態。標示 <span style="color:var(--crit-ink)">*</span> 為必填。</p></div></div>
+  <div class="page-head"><div><h2 class="js-new-h">填寫設計需求</h2><p class="sub">送出後可在「進度看板」追蹤製作狀態。標示 <span style="color:var(--crit-ink)">*</span> 為必填。</p></div></div>
   <div class="card rules js-rules"></div>
   <div class="js-success" hidden></div>
   <form id="req-form" class="form-grid" novalidate>
     <div class="form-main">
       <section class="card fsec">
         <h3 class="fs-h">專案資訊</h3>
+        <div class="notice info js-append" hidden></div>
         <div class="row2">
           <div class="field"><label class="req" for="f-planner">負責企劃</label><input type="text" id="f-planner" autocomplete="name" placeholder="你的名字"><span class="err" data-err="planner" hidden></span></div>
           <div class="field js-company"></div>
@@ -986,43 +1048,18 @@ function formHTML(){
       </section>
 
       <section class="card fsec">
-        <h3 class="fs-h">需求類別 <span>選一個最接近的類別，多種需求請分開送單</span></h3>
-        <div class="cats" id="f-cats" role="radiogroup" aria-label="需求類別">
-          ${CATS.filter(c => !c.ownerOnly).map(c => `<label class="cat"><input type="radio" name="f-cat" id="f-cat-${c.k}" value="${c.k}"><b>${esc(c.zh)}</b><small>${esc(c.desc)}</small></label>`).join('')}
-        </div>
-        <span class="err" data-err="category" hidden></span>
-      </section>
-
-      <section class="card fsec">
-        <h3 class="fs-h">版位與規格</h3>
-        <div class="field"><span class="lbl req">使用區域／版位</span>
-          <div class="chips" id="f-channels">${chipsHTML('f', [])}</div>
-          <span class="err" data-err="channels" hidden></span>
-        </div>
-        <div class="field"><span class="lbl">常用尺寸快速帶入</span>
-          <div class="pgroups js-presets"></div>
-        </div>
-        <div class="field"><span class="lbl req">設計需求明細</span>
-          <span class="hint">一筆一個規格。點上方尺寸會自動帶入；不在清單裡的直接輸入。版位、尺寸、數量必填，備註可留空；尺寸沒有固定可填「不限」或「待確認」。在最後一格按 Enter 會新增一筆。</span>
-          ${itemsEditorHTML('f', null)}
-          <span class="err" data-err="specs" hidden></span>
-        </div>
-        <div class="field"><label for="f-specs-note">其他說明</label>
-          <textarea id="f-specs-note" rows="2" placeholder="選填：共通的文字內容、風格方向、特殊需求"></textarea>
-        </div>
-        <div class="field"><span class="lbl">數量合計</span>
-          <div style="display:flex;align-items:baseline;gap:6px"><b class="js-sum" style="font-size:20px">1</b><span class="js-unit muted">件</span></div>
-          <span class="hint">由上方規格的數量自動加總。</span>
-        </div>
-      </section>
-
-      <section class="card fsec">
         <h3 class="fs-h">時程 <span>工作天不含週末與國定假日</span></h3>
         <div class="row2">
           <div class="field"><label class="req" for="f-brief">需求簡報／素材提供日</label><input type="date" id="f-brief"><span class="hint">文案、圖片等資料到齊的日期，製作天數從這天起算。</span><span class="err" data-err="brief" hidden></span></div>
-          <div class="field"><label class="req" for="f-due">完稿日</label><input type="date" id="f-due"><span class="err" data-err="due" hidden></span></div>
+          <div class="field"><label class="req" for="f-due">完稿日</label><input type="date" id="f-due"><span class="hint">下方每項製作物預設都是這天，不同的可個別另訂。</span><span class="err" data-err="due" hidden></span></div>
           <div class="field"><label for="f-launch">上線／活動日</label><input type="date" id="f-launch"><span class="hint">選填</span></div>
         </div>
+      </section>
+
+      <section class="card fsec">
+        <h3 class="fs-h">製作物 <span>同專案有不同類別，按下方「＋ 加入其他類別」一起填，送出後會自動拆成多張需求單</span></h3>
+        <div class="blks" id="f-blks">${blockHTML()}</div>
+        <button type="button" class="btn add-blk" data-act="blk-add">＋ 加入其他類別</button>
       </section>
 
       <section class="card fsec">
@@ -1048,33 +1085,55 @@ function formHTML(){
     </aside>
   </form>`;
 }
+function readBlock(el, f){
+  const v = sel => ($(sel, el)?.value ?? '').trim();
+  const category = $('.b-cat:checked', el)?.value || '';
+  const channels = $$('.b-chips input:checked', el).map(i => i.value);
+  const items = readItems($('.items', el)); const specsNote = v('.b-note');
+  const ownDue = v('.b-due'), ownLaunch = v('.b-launch');
+  return {bid:el.dataset.bid, category, channels, items, specsNote, specs:specsText(items, specsNote, isPhysical(category, channels)), qty:itemsTotal(items),
+    ownDue, ownLaunch, dueDate:ownDue || f.dueDate || '', launchDate:ownLaunch || f.launchDate || ''};
+}
 function readForm(){
   const v = id => ($('#' + id)?.value ?? '').trim();
-  return {
+  const f = {
     planner:v('f-planner'), company: v('f-company') === OTHER_BU ? v('f-company-other') : v('f-company'), title:v('f-title'),
-    category:($('input[name="f-cat"]:checked')?.value) || '',
-    channels:$$('#f-channels input:checked').map(i => i.value),
-    ...(() => { const items = readItems($('#f-items')); const specsNote = v('f-specs-note'); return {items, specsNote, specs:specsText(items, specsNote, isPhysical(($('input[name="f-cat"]:checked')?.value) || '', $$('#f-channels input:checked').map(i => i.value)))}; })(),
-    qty:itemsTotal(readItems($('#f-items'))),
     briefDate:v('f-brief'), dueDate:v('f-due'), launchDate:v('f-launch'),
     ...(() => { const fp = readLinks($('#f-paths')), rl = readLinks($('#f-links')); return {filePaths:fp, refLinks:rl, filePath:fp[0] || '', refLink:rl[0] || ''}; })(),
     notes:v('f-notes'),
     approved:!!$('#f-approve')?.checked,
   };
+  f.blocks = formBlocks().map(el => readBlock(el, f));
+  return f;
+}
+function setBlocks(list){
+  const box = $('#f-blks'); if (!box) return;
+  box.innerHTML = (list && list.length ? list : [{}]).map(d => blockHTML(d)).join('');
+  syncBlocks();
+}
+function syncBlocks(){
+  formBlocks().forEach((el, i) => {
+    $('.blk-n', el).textContent = `製作物 ${i + 1}`;
+    const c = $('.b-cat:checked', el)?.value; $('.blk-cat', el).textContent = c ? (CAT[c]?.zh || '') : '尚未選類別';
+  });
+  renderPresets(); updateSizeHints();
 }
 function patchForm(){
   const sec = $('#v-new'); if (!sec.dataset.built) return;
-  const chBox = $('#f-channels', sec); const chSig = getChannels().join('|');
-  if (chBox && chBox.dataset.sig !== chSig){
-    const keep = $$('input:checked', chBox).map(i => i.value);
-    chBox.innerHTML = chipsHTML('f', keep); chBox.dataset.sig = chSig; renderPresets();
-  }
+  const chSig = getChannels().join('|');
+  formBlocks().forEach(el => {
+    const chBox = $('.b-chips', el);
+    if (chBox && chBox.dataset.sig !== chSig){
+      const keep = $$('input:checked', chBox).map(i => i.value);
+      chBox.innerHTML = chipsHTML('f' + el.dataset.bid, keep); chBox.dataset.sig = chSig; renderPresets(el);
+    }
+  });
   $('.js-rules', sec).innerHTML = `<h3>注意事項</h3><ol>${rulesText().map(r => `<li>${esc(r)}</li>`).join('')}</ol>`;
   // company field: select when a list exists, else free text
   const box = $('.js-company', sec);
   const list = (S.settings.companies || []).filter(Boolean);
   const curSel = $('#f-company')?.value;
-  const cur = (curSel === OTHER_BU ? $('#f-company-other')?.value : curSel) || LS.get('dr.company') || '';
+  const cur = (curSel === OTHER_BU ? $('#f-company-other')?.value : curSel) || (S.append && S.append.company) || LS.get('dr.company') || '';
   const isOther = !!cur && !list.includes(cur);
   const sig = list.join('|');
   if (box.dataset.sig !== sig){
@@ -1086,32 +1145,53 @@ function patchForm(){
   const disabled = S.conn === 'none' || (!S.isOwner && (S.readOnly || S.canWrite === false));
   $('.js-submit', sec).disabled = disabled;
   $('.js-submit-hint', sec).textContent = disabled ? '目前無法送出：請確認登入狀態與權限。' : '送出後可隨時在「進度看板」查看或修改。';
+  applyAppend();
   patchStub();
+}
+// 追加模式：表單上方提示、專案名稱鎖定
+function applyAppend(){
+  const sec = $('#v-new'); const box = $('.js-append', sec); if (!box) return;
+  const A = S.append; const ti = $('#f-title');
+  box.hidden = !A; $('.js-new-h', sec).textContent = A ? '追加製作物' : '填寫設計需求';
+  if (A){
+    box.innerHTML = `<b>追加到既有專案</b><span>專案 <span class="mono">${esc(A.projectNo)}</span>「${esc(A.title)}」。這次填的製作物會開成新的需求單，編號接續為 <span class="mono">${esc(A.projectNo)}-${projSeqFloor(A.projectNo) + 1}</span> 起，原本的需求單不受影響。</span><button type="button" class="btn sm" data-act="append-cancel">改填新專案</button>`;
+    if (ti.value !== A.title) ti.value = A.title;
+    ti.readOnly = true;
+  } else ti.readOnly = false;
 }
 function patchStub(){
   const sec = $('#v-new'); if (!sec.dataset.built) return;
   const f = readForm(); const now = new Date();
   $('.js-now', sec).textContent = `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}`;
-  const unit = CAT[f.category]?.unit || '件';
-  $('.js-unit', sec).textContent = unit;
-  $('.js-sum', sec).textContent = f.qty;
-  const li = leadInfo(f.briefDate, f.dueDate, now);
+  const els = formBlocks(); const multi = f.blocks.length > 1;
+  const lis = f.blocks.map(b => leadInfo(f.briefDate, b.dueDate, now));
+  f.blocks.forEach((b, i) => {
+    const el = els[i]; if (!el) return;
+    $('.js-sum', el).textContent = b.qty; $('.js-unit', el).textContent = CAT[b.category]?.unit || '件';
+    $('.js-bdue', el).innerHTML = b.ownDue ? `完稿日 <b>${esc(showD(b.ownDue))}</b>` : `完稿日同專案${f.dueDate ? `（${esc(showD(f.dueDate))}）` : ''}`;
+  });
+  // 有多項時，大字顯示最急的那一項
+  let hi = -1; lis.forEach((x, i) => { if (x && (hi < 0 || x.n < lis[hi].n)) hi = i; });
+  const li = hi >= 0 ? lis[hi] : null;
+  const K = `<span class="stub-k">需求等級${multi && li ? `（最急：製作物 ${hi + 1}）` : ''}</span>`;
   const lv = $('.js-level', sec);
   if (!li){
-    lv.innerHTML = `<span class="stub-k">需求等級</span><div class="dn"><span class="dn-big muted">D+?</span></div><p class="stub-p">選擇完稿日後，會自動計算製作工作天並判定等級：普通件 D+7 以上、急件 D+3 以上（不含假日）。</p>`;
+    lv.innerHTML = `${K}<div class="dn"><span class="dn-big muted">D+?</span></div><p class="stub-p">選擇完稿日後，會自動計算製作工作天並判定等級：普通件 D+7 以上、急件 D+3 以上（不含假日）。</p>`;
   } else if (li.n < 0){
-    lv.innerHTML = `<span class="stub-k">需求等級</span><div class="dn"><span class="dn-big muted">D+?</span>${li.backfill ? '<span class="pill t-muted">補填單</span>' : ''}</div><p class="stub-p">完稿日早於資料提供日，無法計算工作天，仍可送出。${li.backfill ? '' : '若不是補填單，請再確認日期。'}</p>`;
+    lv.innerHTML = `${K}<div class="dn"><span class="dn-big muted">D+?</span>${li.backfill ? '<span class="pill t-muted">補填單</span>' : ''}</div><p class="stub-p">完稿日早於資料提供日，無法計算工作天，仍可送出。${li.backfill ? '' : '若不是補填單，請再確認日期。'}</p>`;
   } else if (li.backfill){
     const u = URG[li.urg];
-    lv.innerHTML = `<span class="stub-k">需求等級</span>
+    lv.innerHTML = `${K}
       <div class="dn"><span class="dn-big">D+${li.n}</span><span class="pill ${u.tone}">${u.zh}</span><span class="pill t-muted">補填單</span></div>
       <p class="stub-p">完稿日已過，這張會記為補填單：依資料提供日到完稿日的 ${li.n} 個工作天判定等級，不檢查收單截止，特急件也不需勾選同意。</p>`;
   } else {
     const u = URG[li.urg];
-    lv.innerHTML = `<span class="stub-k">需求等級</span>
+    lv.innerHTML = `${K}
       <div class="dn"><span class="dn-big">D+${li.n}</span><span class="pill ${u.tone}">${u.zh}</span></div>
       <p class="stub-p">從 ${esc(showD(li.start))} 起算，到完稿日 ${esc(showD(li.due))} 共 <b>${li.n}</b> 個工作天。${li.urg === 'super' ? `未滿 D+3 屬特急件，須先告知 ${esc(S.settings.approver || '主管')} 並取得同意。` : li.urg === 'rush' ? '急件規範為 D+3 以上；若能提早提供資料，可改為普通件。' : '符合普通件 D+7 以上的製作時程。'}</p>`;
   }
+  if (multi) lv.insertAdjacentHTML('beforeend', `<div class="stub-blks">${f.blocks.map((b, i) => { const x = lis[i];
+    return `<div class="stub-blk"><span class="mono muted">${i + 1}</span><span class="sb-cat">${esc(CAT[b.category]?.zh || '尚未選類別')}</span>${x && x.n >= 0 ? `<span class="mono">D+${x.n}</span>${urgPill(x.urg)}` : '<span class="mono muted">D+?</span>'}</div>`; }).join('')}</div><p class="stub-p">送出後拆成 ${f.blocks.length} 張需求單，各自排程追蹤。</p>`);
   const nc = nextCutoff(now);
   const cut = $('.js-cut', sec);
   let flags = '';
@@ -1123,13 +1203,15 @@ function patchStub(){
   cut.innerHTML = `<span class="stub-k">本週收單截止</span>
     <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b style="font-size:18px">${nc ? esc(showD(nc)) + ' ' + esc(S.settings.cutoff) : '—'}</b><span class="muted" style="font-size:13px">${nc ? esc(countdown(nc - now)) : ''}</span></div>${flags}`;
   const ap = $('.js-approve', sec);
-  if (li && li.urg === 'super' && !li.backfill){
+  const sup = lis.map((x, i) => ({x, i})).filter(o => o.x && o.x.urg === 'super' && !o.x.backfill);
+  if (sup.length){
     const was = !!$('#f-approve')?.checked;
     if (!ap.dataset.on){
-      ap.innerHTML = `<label class="check"><input type="checkbox" id="f-approve" ${was ? 'checked' : ''}><span>我已告知 <b class="js-approver"></b> 並取得同意，會另行發信討論作業時程。</span></label><span class="err" data-err="approve" hidden></span>`;
+      ap.innerHTML = `<label class="check"><input type="checkbox" id="f-approve" ${was ? 'checked' : ''}><span>我已告知 <b class="js-approver"></b> 並取得同意<span class="js-sup"></span>，會另行發信討論作業時程。</span></label><span class="err" data-err="approve" hidden></span>`;
       ap.dataset.on = '1';
     }
     $('.js-approver', ap).textContent = S.settings.approver || '主管';
+    $('.js-sup', ap).textContent = multi ? `（特急：製作物 ${sup.map(o => o.i + 1).join('、')}）` : '';
     ap.hidden = false;
   } else { ap.hidden = true; }
 }
@@ -1137,33 +1219,41 @@ function validate(f){
   const e = {};
   if (!f.planner) e.planner = '請填寫負責企劃';
   if (!f.title) e.title = '請填寫專案或檔期名稱';
-  if (!f.category) e.category = '請選擇需求類別';
-  if (!f.channels.length) e.channels = '請至少選一個版位';
-  if (!f.specs) e.specs = '請至少填一筆規格，或在「其他說明」描述需求';
-  else { const g = itemGaps(f.items || []); if (g.length) e.specs = '規格請填完整：' + itemGapMsg(g); }
   if (!parseD(f.briefDate)) e.brief = '請選擇資料提供日';
   if (!parseD(f.dueDate)) e.due = '請選擇完稿日';
-  const li = leadInfo(f.briefDate, f.dueDate);
-  if (li && li.urg === 'super' && !li.backfill && !f.approved) e.approve = `特急件需勾選已取得 ${S.settings.approver || '主管'} 同意`;
+  const multi = f.blocks.length > 1;
+  f.blocks.forEach((b, i) => {
+    const P = multi ? `製作物 ${i + 1}：` : ''; const k = 'b' + b.bid + '.';
+    if (!b.category) e[k + 'category'] = P + '請選擇需求類別';
+    if (!b.channels.length) e[k + 'channels'] = P + '請至少選一個版位';
+    if (!b.specs) e[k + 'specs'] = P + '請至少填一筆規格，或在「其他說明」描述需求';
+    else { const g = itemGaps(b.items || []); if (g.length) e[k + 'specs'] = P + '規格請填完整：' + itemGapMsg(g); }
+  });
+  const sup = f.blocks.some(b => { const li = leadInfo(f.briefDate, b.dueDate); return li && li.urg === 'super' && !li.backfill; });
+  if (sup && !f.approved) e.approve = `特急件需勾選已取得 ${S.settings.approver || '主管'} 同意`;
   if (!f.filePaths.length) e.path = '請至少填一個檔案路徑';
   return e;
 }
 function showErrors(e){
   const sec = $('#v-new');
   $$('[data-err]', sec).forEach(el => { const m = e[el.dataset.err]; el.hidden = !m; el.textContent = m || ''; });
-  const its = readItems($('#f-items'));
-  if (its.length) markItemGaps($('#f-items'), e.specs ? its : its.map(() => ({name:1, size:1, qty:1})));
-  else { const firstItem = $('#f-items .it-name'); if (firstItem) firstItem.setAttribute('aria-invalid', e.specs ? 'true' : 'false'); }
+  formBlocks().forEach(el => {
+    const k = 'b' + el.dataset.bid + '.'; const box = $('.items', el); const bad = !!e[k + 'specs'];
+    const its = readItems(box);
+    if (its.length) markItemGaps(box, bad ? its : its.map(() => ({name:1, size:1, qty:1})));
+    else { const fi = $('.it-name', box); if (fi) fi.setAttribute('aria-invalid', String(bad)); }
+    $('.cats', el).classList.toggle('invalid', !!e[k + 'category']);
+    $('.b-chips', el).classList.toggle('invalid', !!e[k + 'channels']);
+  });
   const fp0 = $('#f-paths .lk-in'); if (fp0) fp0.setAttribute('aria-invalid', e.path ? 'true' : 'false');
   const map = {planner:'f-planner', title:'f-title', brief:'f-brief', due:'f-due'};
   for (const [k, id] of Object.entries(map)){ const el = $('#' + id); if (el) el.setAttribute('aria-invalid', e[k] ? 'true' : 'false'); }
-  $('#f-cats').classList.toggle('invalid', !!e.category);
-  $('#f-channels').classList.toggle('invalid', !!e.channels);
   const box = $('.js-errbox', sec); const msgs = Object.values(e);
   box.hidden = !msgs.length; box.innerHTML = msgs.length ? `<b>還有 ${msgs.length} 個欄位需要處理</b>` + msgs.map(m => `<span>・${esc(m)}</span>`).join('') : '';
 }
 function saveDraft(){
-  const f = readForm(); delete f.approved;
+  if (!$('#f-blks')) return;
+  const f = readForm(); delete f.approved; f.append = S.append || null;
   LS.set('dr.draft', JSON.stringify(f));
   if (f.planner) LS.set('dr.planner', f.planner);
   if (f.company) LS.set('dr.company', f.company);
@@ -1172,57 +1262,155 @@ function restoreDraft(){
   let d = null; try { d = JSON.parse(LS.get('dr.draft') || 'null'); } catch(e){}
   const set = (id, v) => { const el = $('#' + id); if (el && v != null) el.value = v; };
   set('f-planner', (d && d.planner) || LS.get('dr.planner') || '');
-  if (!d) return;
-  set('f-title', d.title); set('f-qty', d.qty);
-  set('f-specs-note', Array.isArray(d.items) ? d.specsNote : d.specs);
-  if (Array.isArray(d.items) && d.items.length) $('#f-items .it-rows').innerHTML = d.items.map(itemRowHTML).join('');
+  S.append = d && d.append && d.append.projectNo ? d.append : null;
+  if (!d){ setBlocks([{}]); return; }
+  set('f-title', d.title);
   set('f-brief', d.briefDate); set('f-due', d.dueDate); set('f-launch', d.launchDate);
   set('f-notes', d.notes);
   const fpl = asList(d.filePaths, d.filePath), rll = asList(d.refLinks, d.refLink);
   if (fpl.length) $('#f-paths .lk-rows').innerHTML = fpl.map(u => linkRowHTML(u, PATH_PH)).join('');
   if (rll.length) $('#f-links .lk-rows').innerHTML = rll.map(u => linkRowHTML(u, LINK_PH)).join('');
-  if (d.category){ const r = $('#f-cat-' + d.category); if (r) r.checked = true; }
-  if (Array.isArray(d.channels)) $$('#f-channels input').forEach(i => { i.checked = d.channels.includes(i.value); });
+  // 舊版草稿（單一類別）轉成一塊製作物
+  const blocks = Array.isArray(d.blocks) && d.blocks.length ? d.blocks
+    : [{category:d.category, channels:d.channels, items:Array.isArray(d.items) ? d.items : null, specsNote:Array.isArray(d.items) ? d.specsNote : d.specs}];
+  setBlocks(blocks);
 }
 function resetForm(){
   const form = $('#req-form'); if (!form) return;
+  // 追加前暫存的草稿：追加送出後放回去
+  const prev = S.append ? LS.get('dr.draft.prev') : null;
+  S.append = null; LS.del('dr.draft'); LS.del('dr.draft.prev');
+  if (prev){ LS.set('dr.draft', prev); $('#v-new').dataset.built = ''; renderNew(); return; }
   const planner = $('#f-planner').value; const company = $('#f-company')?.value || '';
   form.reset(); $('#f-planner').value = planner; if ($('#f-company')) $('#f-company').value = company;
   if ($('#f-company-other')) $('#f-company-other').hidden = company !== OTHER_BU;
-  LS.del('dr.draft');
-  $('#f-items .it-rows').innerHTML = itemRowHTML({});
+  setBlocks([{}]);
   $('#f-paths .lk-rows').innerHTML = linkRowHTML('', PATH_PH); $('#f-links .lk-rows').innerHTML = linkRowHTML('', LINK_PH);
   const ap = $('.js-approve'); ap.dataset.on = ''; ap.innerHTML = '';
-  showErrors({}); renderPresets(); patchStub();
+  applyAppend(); showErrors({}); patchStub();
 }
 async function submitForm(ev){
   ev.preventDefault();
   const f = readForm(); const e = validate(f); showErrors(e);
-  if (Object.keys(e).length){ const first = $('[aria-invalid="true"]') || $('#f-cats'); first?.focus?.(); return; }
+  if (Object.keys(e).length){
+    const first = $('#v-new [aria-invalid="true"]') || $('#v-new .cats.invalid, #v-new .chips.invalid');
+    if (first){ if (first.matches('input,select,textarea')) first.focus(); else first.scrollIntoView({block:'center'}); }
+    return;
+  }
   if (S.demo){ toast('範例模式不會儲存，請先關閉範例資料'); return; }
   if (!S.db){ toast('尚未連上資料庫，請確認已登入後再送出'); return; }
   const btn = $('.js-submit'); btn.disabled = true; btn.textContent = '送出中…';
-  const li = leadInfo(f.briefDate, f.dueDate);
-  let id;
-  try { id = await nextSerial(); } catch(err){ btn.disabled = false; btn.textContent = '送出需求'; handleWriteError(err); return; }
-  const doc = {
-    no:id, title:f.title, company:f.company, category:f.category, channels:f.channels,
-    specs:f.specs, items:f.items, specsNote:f.specsNote, qty:f.qty, briefDate:f.briefDate, dueDate:f.dueDate, launchDate:f.launchDate,
-    planner:f.planner, filePath:f.filePath, refLink:f.refLink, filePaths:f.filePaths, refLinks:f.refLinks, notes:f.notes,
-    urgency:li.urg, leadDays:li.n >= 0 ? li.n : null, offSchedule:li.off, backfill:li.backfill, approved:li.urg === 'super' && !li.backfill ? f.approved : false,
-    createdAt:new Date().toISOString(), createdBy:S.uid || null, edits:0, withdrawn:false, rating:null, ratingNote:'',
-  };
+  const A = S.append; const N = f.blocks.length; const split = !!A || N > 1;
+  let pno, seqs;
   try {
-    await enqueue('requests/' + id, () => S.db.doc('requests/' + id).set(doc));
-    LS.set('dr.planner', f.planner); if (f.company) LS.set('dr.company', f.company);
-    resetForm();
-    const sx = $('.js-success'); const u = URG[doc.urgency];
-    sx.innerHTML = `<div class="card success"><span class="stub-k">已送出</span><span class="tk">${esc(id)}</span>
-      <p>「${esc(doc.title)}」已送到設計窗口，等級為 <span class="pill ${u.tone}">${u.zh}</span>，完稿日 ${esc(showD(doc.dueDate))}。${doc.offSchedule ? '這張需求未在排程截止前送出，將以插件處理。' : ''}</p>
-      <div class="dw-actions"><button class="btn primary" data-act="goto-board">查看進度</button><button class="btn" data-act="new-again">再填一張</button></div></div>`;
-    sx.hidden = false; $('#req-form').hidden = true; window.scrollTo(0,0);
-  } catch(err){ handleWriteError(err); }
+    if (A){ pno = A.projectNo; seqs = await reserveProjSeq(pno, projSeqFloor(pno), N); }
+    else { pno = await nextSerial(); seqs = f.blocks.map((b, i) => i + 1); }
+  } catch(err){ btn.disabled = false; btn.textContent = '送出需求'; handleWriteError(err); return; }
+  const at = new Date().toISOString();
+  const docs = f.blocks.map((b, i) => {
+    const li = leadInfo(f.briefDate, b.dueDate); const no = split ? `${pno}-${seqs[i]}` : pno;
+    return {
+      no, projectNo:pno, projectTitle:f.title, seq:seqs[i], ...(A && !A.cont ? {appended:true} : {}),
+      title: split ? `${f.title}（${CAT[b.category]?.zh || '其他'}）` : f.title,
+      company:f.company, category:b.category, channels:b.channels,
+      specs:b.specs, items:cleanItems(b.items), specsNote:b.specsNote, qty:b.qty, briefDate:f.briefDate, dueDate:b.dueDate, launchDate:b.launchDate,
+      planner:f.planner, filePath:f.filePath, refLink:f.refLink, filePaths:f.filePaths, refLinks:f.refLinks, notes:f.notes,
+      urgency:li.urg, leadDays:li.n >= 0 ? li.n : null, offSchedule:li.off, backfill:li.backfill, approved:li.urg === 'super' && !li.backfill ? f.approved : false,
+      createdAt:at, createdBy:S.uid || null, edits:0, withdrawn:false, rating:null, ratingNote:'',
+    };
+  });
+  const saved = [];
+  try { for (const d of docs){ await enqueue('requests/' + d.no, () => S.db.doc('requests/' + d.no).set(d)); saved.push(d); } }
+  catch(err){ handleWriteError(err); }
   finally { btn.disabled = false; btn.textContent = '送出需求'; }
+  if (!saved.length) return;
+  LS.set('dr.planner', f.planner); if (f.company) LS.set('dr.company', f.company);
+  if (saved.length < docs.length){
+    // 只送出一部分：已送的移出表單，剩下的改成接續同一專案，再按一次送出即可
+    S.append = {projectNo:pno, title:f.title, company:f.company, cont:!A || !!A.cont};
+    setBlocks(f.blocks.slice(saved.length)); applyAppend(); showErrors({}); patchStub(); saveDraft();
+    toast(`已送出 ${saved.length} 張，還有 ${docs.length - saved.length} 項沒送出，請確認連線後再按一次送出`);
+    return;
+  }
+  resetForm();
+  const sx = $('.js-success'); const one = saved.length === 1 ? saved[0] : null;
+  sx.innerHTML = `<div class="card success"><span class="stub-k">${A ? '已追加' : '已送出'}</span>` + (one
+    ? `<span class="tk">${esc(one.no)}</span>
+      <p>「${esc(one.title)}」已送到設計窗口，等級為 ${urgPill(one.urgency)}，完稿日 ${esc(showD(one.dueDate))}。${one.offSchedule ? '這張需求未在排程截止前送出，將以插件處理。' : ''}</p>`
+    : `<p>「${esc(f.title)}」${A ? '追加了' : '依類別拆成'} ${saved.length} 張需求單，會各自排程與追蹤：</p>
+      <ul class="ok-list">${saved.map(d => `<li><span class="mono ok-no">${esc(d.no)}</span><b>${esc(CAT[d.category]?.zh || '')}</b>${urgPill(d.urgency)}<span class="muted">完稿 ${esc(showD(d.dueDate))}</span></li>`).join('')}</ul>
+      ${saved.some(d => d.offSchedule) ? '<p>這次需求未在排程截止前送出，將以插件處理。</p>' : ''}`)
+    + `<div class="dw-actions"><button class="btn primary" data-act="goto-board">查看進度</button><button class="btn" data-act="new-again">再填一張</button></div></div>`;
+  sx.hidden = false; $('#req-form').hidden = true; window.scrollTo(0,0);
+}
+
+/* ---------------- 專案（多張需求單同一專案） ---------------- */
+const projOf = r => (r && (r.projectNo || r.no)) || '';
+const seqOf = r => num(r && r.seq) || 1;
+const projKeyOf = x => (x.busy || x.manual) ? 'x:' + x.id : (projOf(x.r) || x.id);
+function projSeqFloor(pno){
+  let m = 0;
+  for (const r of [...S.requests.values(), ...[...S.kpi.values()].map(k => k && k.snapshot)]) if (r && projOf(r) === pno) m = Math.max(m, seqOf(r));
+  return m;
+}
+// 追加製作物的分項序號：counters/P<專案號>，避免兩個人同時追加拿到同一號
+async function reserveProjSeq(pno, floor, count){
+  const key = 'P' + pno; const out = [];
+  if (S.db.nextCounter){ for (let i = 0; i < count; i++) out.push(await S.db.nextCounter(key, floor)); return out; }
+  const ref = S.db.doc('counters/' + key); const holder = S.uid || ('v' + Math.random().toString(36).slice(2));
+  for (let i = 0; i < 8; i++){
+    const lease = await ref.acquire({holder, ttlMs:6000});
+    if (lease.acquired){
+      const snap = await ref.get(); const n0 = Math.max(snap.exists ? num(snap.data().n) : 0, floor);
+      await ref.set({n:n0 + count, updatedAt:new Date().toISOString()});
+      for (let j = 1; j <= count; j++) out.push(n0 + j);
+      return out;
+    }
+    await new Promise(r => setTimeout(r, 300 + Math.random() * 500));
+  }
+  for (let j = 1; j <= count; j++) out.push(floor + j);
+  return out;
+}
+function groupBy(list, key){
+  const m = new Map(), order = [];
+  for (const x of list){ const k = key(x); if (!m.has(k)){ m.set(k, []); order.push(k); } m.get(k).push(x); }
+  return order.flatMap(k => m.get(k));
+}
+const groupProjects = list => groupBy(list, projKeyOf);
+function projCounts(rows){ const c = new Map(); for (const x of rows) if (!x.busy && !x.manual){ const k = projOf(x.r); c.set(k, (c.get(k) || 0) + 1); } return c; }
+const projTag = (x, pc) => { if (x.busy || x.manual) return ''; const n = pc.get(projOf(x.r)) || 0; return n > 1 ? `<span class="tag pj">同專案 ${n} 項</span>` : ''; };
+function pjCls(list, i, pc){
+  const x = list[i]; if (x.busy || x.manual || (pc.get(projOf(x.r)) || 0) < 2) return '';
+  const nx = list[i + 1]; return ' pj' + (nx && projKeyOf(nx) === projKeyOf(x) ? ' pj-join' : '');
+}
+function projectHTML(x){
+  if (x.manual || x.busy) return '';
+  const pno = projOf(x.r); if (!pno) return '';
+  const sib = allRows(S.isOwner).filter(y => !y.manual && projOf(y.r) === pno).sort((a, b) => seqOf(a.r) - seqOf(b.r));
+  const mine = S.uid && x.r.createdBy === S.uid;
+  const canAppend = !x.gone && (S.isOwner ? !S.demo : (mine && !S.readOnly && S.canWrite !== false));
+  if (sib.length < 2 && !canAppend) return '';
+  return `<section class="dw-sec"><h4>專案 <span class="mono muted" style="font-weight:500">${esc(pno)}</span>${sib.length > 1 ? ` <span class="tag">共 ${sib.length} 項</span>` : ''}</h4>
+    ${sib.length > 1 ? `<div class="pj-list">${sib.map(y => { const on = y.id === x.id;
+      return `<button type="button" class="pj-item${on ? ' on' : ''}" ${on ? 'aria-current="true"' : `data-act="pj-open" data-id="${esc(y.id)}"`}><span class="mono">${esc(y.r.no || y.id)}</span><span>${esc(CAT[y.r.category]?.zh || y.r.title || '')}</span>${y.r.appended ? '<span class="tag">追加</span>' : ''}<span class="grow"></span>${statusPill(y.status)}</button>`; }).join('')}</div>` : ''}
+    ${canAppend ? `<div><button type="button" class="btn sm" data-act="append-proj" data-id="${esc(x.id)}">＋ 追加製作物</button></div><p class="hint">同專案要加做其他東西時使用：會另開新的需求單、編號接續，原本這張不會變動。</p>` : ''}
+  </section>`;
+}
+function startAppend(x){
+  const r = x.r; const pno = projOf(r); const title = r.projectTitle || r.title || '';
+  // 手上正在填的草稿先收起來，取消追加或追加送出後還原
+  let cur = null; try { cur = JSON.parse(LS.get('dr.draft') || 'null'); } catch(e){}
+  if (!(cur && cur.append)){ if (cur) LS.set('dr.draft.prev', JSON.stringify(cur)); else LS.del('dr.draft.prev'); }
+  LS.set('dr.draft', JSON.stringify({planner:r.planner || LS.get('dr.planner') || '', title, briefDate:'', dueDate:'', launchDate:'', filePaths:asList(r.filePaths, r.filePath), refLinks:asList(r.refLinks, r.refLink), notes:'', blocks:[{}], append:{projectNo:pno, title, company:r.company || ''}}));
+  closeDrawer();
+  $('#v-new').dataset.built = '';
+  if (location.hash === '#new') renderNew(); else location.hash = 'new';
+  window.scrollTo(0, 0);
+}
+function cancelAppend(){
+  const prev = LS.get('dr.draft.prev'); LS.del('dr.draft.prev');
+  if (prev) LS.set('dr.draft', prev); else LS.del('dr.draft');
+  S.append = null; $('#v-new').dataset.built = ''; renderNew(); window.scrollTo(0, 0);
 }
 
 /* ---------------- shared row helpers ---------------- */
@@ -1342,24 +1530,29 @@ function refreshItemNames(){
   let dl = $('#item-names'); if (!dl){ dl = document.createElement('datalist'); dl.id = 'item-names'; document.body.appendChild(dl); }
   dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
 }
-function renderPresets(){
-  const box = $('#v-new .js-presets'); if (!box) return;
-  const chosen = $$('#f-channels input:checked').map(i => i.value);
-  if (!chosen.length){ box.innerHTML = `<span class="hint">先選上方的版位，這裡會列出該版位的常用尺寸。</span>`; return; }
-  const seen = new Set(); const groups = []; const none = [];
-  for (const ch of chosen){
-    const items = getPresets().map((x, i) => [x, i]).filter(([x, i]) => x[0].includes(ch) && !seen.has(i));
-    items.forEach(([, i]) => seen.add(i));
-    if (items.length) groups.push(`<div class="pgroup"><span class="pg-l">${esc(ch)}</span><div class="presets">${items.map(([x, i]) => `<button type="button" class="preset" data-preset="${i}">${esc(x[1])} <span class="mono">${esc(x[2])}</span></button>`).join('')}</div></div>`);
-    else none.push(ch);
+function renderPresets(only){
+  for (const el of (only ? [only] : formBlocks())){
+    const box = $('.js-presets', el); if (!box) continue;
+    const chosen = $$('.b-chips input:checked', el).map(i => i.value);
+    if (!chosen.length){ box.innerHTML = `<span class="hint">先選上方的版位，這裡會列出該版位的常用尺寸。</span>`; continue; }
+    const seen = new Set(); const groups = []; const none = [];
+    for (const ch of chosen){
+      const items = getPresets().map((x, i) => [x, i]).filter(([x, i]) => x[0].includes(ch) && !seen.has(i));
+      items.forEach(([, i]) => seen.add(i));
+      if (items.length) groups.push(`<div class="pgroup"><span class="pg-l">${esc(ch)}</span><div class="presets">${items.map(([x, i]) => `<button type="button" class="preset" data-preset="${i}">${esc(x[1])} <span class="mono">${esc(x[2])}</span></button>`).join('')}</div></div>`);
+      else none.push(ch);
+    }
+    box.innerHTML = groups.join('') + (none.length ? `<span class="hint">${esc(none.join('、'))} 沒有預設尺寸，請在下方規格直接輸入。</span>` : '');
   }
-  box.innerHTML = groups.join('') + (none.length ? `<span class="hint">${esc(none.join('、'))} 沒有預設尺寸，請在下方規格直接輸入。</span>` : '');
 }
 function itemRowHTML(it){
   it = it || {};
-  return `<div class="it-row">
+  // 已存的單位視為已指定；舊資料若在尺寸裡寫了 px／mm，拆出來當已指定
+  const sp = it.unit ? {size:it.size || '', unit:it.unit} : splitUnit(it.size);
+  const uset = sp.unit && !it.ua;
+  return `<div class="it-row" data-unit="${sp.unit === 'mm' ? 'mm' : sp.unit ? 'px' : ''}"${uset ? ' data-uset="1"' : ''}>
     <input type="text" class="it-name" list="item-names" placeholder="版位／項目，例：官網 Banner" value="${esc(it.name || '')}" aria-label="版位或項目">
-    <input type="text" class="it-size mono" placeholder="1200×828 或 A5、148×210mm" value="${esc(it.size || '')}" aria-label="尺寸（數位預設 px，實體輸出預設 mm）">
+    <div class="it-sz"><input type="text" class="it-size mono" placeholder="1200×828 或 A5" value="${esc(sp.size || '')}" aria-label="尺寸"><button type="button" class="it-unit" data-act="it-unit" hidden>px</button></div>
     <input type="number" class="it-qty" min="1" step="1" inputmode="numeric" placeholder="數量" value="${it.qty ?? ''}" aria-label="數量（必填）">
     <input type="text" class="it-note" placeholder="備註（選填）" value="${esc(it.note || '')}" aria-label="備註">
     <button type="button" class="it-del" data-act="item-del" aria-label="移除這筆規格">×</button>
@@ -1368,7 +1561,7 @@ function itemRowHTML(it){
 function itemsEditorHTML(pfx, items){
   const list = Array.isArray(items) && items.length ? items : [{}];
   return `<div class="items" id="${pfx}-items">
-    <div class="it-head" aria-hidden="true"><span class="req">版位／項目</span><span class="req">尺寸 <span class="muted js-size-h" style="font-weight:400">數位填 px 數字；實體請加 mm</span></span><span class="req">數量</span><span>備註</span><span></span></div>
+    <div class="it-head" aria-hidden="true"><span class="req">版位／項目</span><span class="req">尺寸 <span class="muted js-size-h" style="font-weight:400">右側可切換 px／mm</span></span><span class="req">數量</span><span>備註</span><span></span></div>
     <div class="it-rows">${list.map(itemRowHTML).join('')}</div>
     <button type="button" class="btn sm" data-act="item-add">＋ 新增一筆規格</button>
   </div>`;
@@ -1377,14 +1570,66 @@ const itemsTotal = items => Math.max(1, items.reduce((a, it) => a + (it.qty || 1
 function addItemRow(box){ const wrap = $('.it-rows', box); wrap.insertAdjacentHTML('beforeend', itemRowHTML({})); updateSizeHints(); return wrap.lastElementChild; }
 // 只有純數字「寬×高」才補 px；已寫 mm、cm、A4、吋等單位的照原樣顯示
 const isPhysical = (cat, chs) => cat === 'print' || (chs || []).includes('實體輸出');
-const sizeLabel = (v, phys) => { v = String(v || '').trim(); return /^\d+(\.\d+)?×\d+(\.\d+)?$/.test(v) ? v + (phys ? 'mm' : ' px') : v; };
-function updateSizeHints(){
-  const box = $('#f-items'); if (!box) return;
-  const phys = isPhysical($('input[name="f-cat"]:checked')?.value, $$('#f-channels input:checked').map(i => i.value));
-  const h = $('.js-size-h', box); if (h) h.textContent = phys ? '實體物：數字預設 mm' : '數位填 px 數字；實體請加 mm';
-  $$('.it-size', box).forEach(i => { i.placeholder = phys ? '148×210 或 A5' : '1200×828'; });
-}
+const BARE_SZ = /^\d+(\.\d+)?×\d+(\.\d+)?$/;
+// 顯示尺寸：有存單位就用存的；舊資料沒有單位時，才依整張單推算
+const sizeLabel = (v, phys, unit) => { v = String(v || '').trim(); if (!BARE_SZ.test(v)) return v; const u = unit || (phys ? 'mm' : 'px'); return v + (u === 'mm' ? 'mm' : ' px'); };
 const normSize = v => String(v || '').trim().replace(/\s*px\s*$/i, '').replace(/(\d)\s*[xX*＊×]\s*(\d)/g, '$1×$2');
+// 「148×210mm」「1080x1080 px」→ 數字和單位分開；A5、30cm、不限等照原樣
+function splitUnit(v){
+  const raw = String(v || '').trim(); const m = /^(.*\d)\s*(px|mm)$/i.exec(raw);
+  if (m){ const sz = normSize(m[1]); if (BARE_SZ.test(sz)) return {size:sz, unit:m[2].toLowerCase()}; }
+  return {size:normSize(raw), unit:''};
+}
+const PHYS_NAME = /海報|(^|[^e])dm|桌卡|立牌|貼紙|小卡|酷卡|名片|傳單|輸出|桌曆|手帳|桌墊|吊牌|吊卡|布條|帆布|展架|易拉展|地貼|手冊|型錄|摺頁|折頁|紙袋|信封|包裝|印刷/i;
+function unitCtx(row){
+  const blk = row.closest('.blk');
+  if (blk) return {cat:$('.b-cat:checked', blk)?.value || '', chs:$$('.b-chips input:checked', blk).map(i => i.value)};
+  const ef = row.closest('#edit-form');
+  if (ef){ const x = S.drawerId ? findRow(S.drawerId) : null; return {cat:x ? x.r.category : '', chs:$$('.chips input:checked', ef).map(i => i.value)}; }
+  return {cat:'', chs:[]};
+}
+// 沒指定單位時的預設：版位全是實體 → mm；全是數位 → px；混合時看項目名稱
+function autoUnit(row){
+  const {cat, chs} = unitCtx(row);
+  const phys = chs.filter(c => c === '實體輸出').length, digi = chs.length - phys;
+  if (!chs.length) return cat === 'print' ? 'mm' : 'px';
+  if (!digi) return 'mm';
+  if (!phys && cat !== 'print') return 'px';
+  return PHYS_NAME.test($('.it-name', row).value) || cat === 'print' ? 'mm' : 'px';
+}
+const rowUnit = row => row.dataset.uset ? (row.dataset.unit === 'mm' ? 'mm' : 'px') : autoUnit(row);
+function refreshUnits(){
+  $$('#v-new .it-row, #edit-form .it-row').forEach(row => {
+    const b = $('.it-unit', row); if (!b) return;
+    const on = BARE_SZ.test(splitUnit($('.it-size', row).value).size); b.hidden = !on; if (!on) return;
+    const u = rowUnit(row); const auto = !row.dataset.uset;
+    b.textContent = u; b.classList.toggle('auto', auto);
+    b.title = auto ? `依版位自動判斷為 ${u}，點一下切換` : `單位 ${u}，點一下切換`;
+    b.setAttribute('aria-label', `尺寸單位 ${u}，點一下改為 ${u === 'mm' ? 'px' : 'mm'}`);
+  });
+}
+function applyTypedSize(inp){
+  const row = inp.closest('.it-row'); const sp = splitUnit(inp.value); inp.value = sp.size;
+  if (row && sp.unit){ row.dataset.unit = sp.unit; row.dataset.uset = '1'; }
+  refreshUnits();
+}
+// 常用尺寸帶入：單位跟著那個尺寸所屬的版位（實體輸出 → mm）
+function applyPresetSize(row, p){
+  const sp = splitUnit(p[2]); $('.it-size', row).value = sp.size;
+  if (BARE_SZ.test(sp.size)){ row.dataset.unit = sp.unit || (p[0].length && p[0].every(c => c === '實體輸出') ? 'mm' : 'px'); row.dataset.uset = '1'; }
+  else { row.dataset.unit = ''; delete row.dataset.uset; }
+  refreshUnits();
+}
+const cleanItems = items => (items || []).map(({ua, ...it}) => it);
+function updateSizeHints(){
+  for (const el of formBlocks()){
+    const box = $('.items', el); if (!box) continue;
+    const cat = $('.b-cat:checked', el)?.value || ''; const chs = $$('.b-chips input:checked', el).map(i => i.value);
+    const allPhys = chs.length ? chs.every(c => c === '實體輸出') : cat === 'print';
+    $$('.it-size', box).forEach(i => { i.placeholder = allPhys ? '148×210 或 A5' : '1200×828'; });
+  }
+  refreshUnits();
+}
 function itemGaps(items){
   const out = [];
   items.forEach((it, i) => { const miss = [!it.name && '版位／項目', !it.size && '尺寸', !it.qty && '數量'].filter(Boolean); if (miss.length) out.push({i, miss}); });
@@ -1400,17 +1645,20 @@ function readItems(box){
   if (!box) return [];
   return $$('.it-row', box).map(r => {
     const q = Math.round(num($('.it-qty', r).value, 0));
-    return {name:$('.it-name', r).value.trim(), size:normSize($('.it-size', r).value), qty: q > 0 ? q : null, note:$('.it-note', r).value.trim()};
+    const sp = splitUnit($('.it-size', r).value);
+    const it = {name:$('.it-name', r).value.trim(), size:sp.size, qty: q > 0 ? q : null, note:$('.it-note', r).value.trim()};
+    if (BARE_SZ.test(sp.size)){ it.unit = sp.unit || rowUnit(r); if (!sp.unit && !r.dataset.uset) it.ua = true; }
+    return it;
   }).filter(it => it.name || it.size || it.note || it.qty);
 }
 function specsText(items, note, phys){
-  const lines = items.map(it => [it.name, sizeLabel(it.size, phys), it.qty ? '× ' + it.qty : ''].filter(Boolean).join(' ') + (it.note ? `（${it.note}）` : ''));
+  const lines = items.map(it => [it.name, sizeLabel(it.size, phys, it.unit), it.qty ? '× ' + it.qty : ''].filter(Boolean).join(' ') + (it.note ? `（${it.note}）` : ''));
   if (note) lines.push(note);
   return lines.join('\n');
 }
 function itemsViewHTML(r){
   if (!Array.isArray(r.items) || !r.items.length) return `<span class="pre">${esc(r.specs) || '—'}</span>`;
-  return `<table class="it-table"><tbody>${r.items.map(it => `<tr><td>${esc(it.name) || '—'}</td><td class="mono" style="white-space:nowrap">${esc(sizeLabel(it.size, isPhysical(r.category, r.channels)))}</td><td class="n">${it.qty ? '× ' + num(it.qty) : ''}</td><td class="muted">${esc(it.note)}</td></tr>`).join('')}</tbody></table>${r.specsNote ? `<p class="pre" style="margin-top:6px">${esc(r.specsNote)}</p>` : ''}`;
+  return `<table class="it-table"><tbody>${r.items.map(it => `<tr><td>${esc(it.name) || '—'}</td><td class="mono" style="white-space:nowrap">${esc(sizeLabel(it.size, isPhysical(r.category, r.channels), it.unit))}</td><td class="n">${it.qty ? '× ' + num(it.qty) : ''}</td><td class="muted">${esc(it.note)}</td></tr>`).join('')}</tbody></table>${r.specsNote ? `<p class="pre" style="margin-top:6px">${esc(r.specsNote)}</p>` : ''}`;
 }
 function busyRows(){
   const out = [];
@@ -1445,16 +1693,16 @@ function renderBoard(){
   $('.js-msort', sec).innerHTML = sortSelect(S.board, 'b-sort');
   let list = filterBy(rows, S.board.status, S.board.q);
   if (S.board.mine) list = list.filter(x => S.uid && x.r.createdBy === S.uid);
-  sortRows(list, S.board.sort);
+  sortRows(list, S.board.sort); list = groupProjects(list); const pc = projCounts(rows);
   const L = $('.js-list', sec);
   if (!rows.length){ L.innerHTML = loadingOrEmpty(); return; }
   if (!list.length){ L.innerHTML = loadingOrEmpty('filtered'); return; }
   L.innerHTML = listHead(S.board) +
-    list.map(x => { const di = dueInfo(x); const mine = S.uid && x.r.createdBy === S.uid;
-      const open = x.busy ? `class="row busy"` : `class="row" role="button" tabindex="0" data-act="open" data-id="${esc(x.id)}"`;
+    list.map((x, i) => { const di = dueInfo(x); const mine = S.uid && x.r.createdBy === S.uid;
+      const open = x.busy ? `class="row busy"` : `class="row${pjCls(list, i, pc)}" role="button" tabindex="0" data-act="open" data-id="${esc(x.id)}"`;
       return `<div ${open}>
         <span class="r-no mono">${esc(x.r.no || x.id)}</span>
-        <span class="r-main"><span class="r-title">${esc(x.r.title)} ${mine ? '<span class="tag">我送出的</span>' : ''}${x.busy ? '<span class="tag">設計自行排程</span>' : ''}</span><span class="r-meta">${rowMeta(x.r)}</span></span>
+        <span class="r-main"><span class="r-title">${esc(x.r.title)} ${mine ? '<span class="tag">我送出的</span>' : ''}${projTag(x, pc)}${x.busy ? '<span class="tag">設計自行排程</span>' : ''}</span><span class="r-meta">${rowMeta(x.r)}</span></span>
         <span class="r-due"><span>${esc(showD(x.r.dueDate))}</span><small class="${di.cls}">${esc(di.txt)}</small></span>
         <span class="r-urg">${urgPill(x.r.urgency)}</span>
         <span class="r-st" style="display:grid;gap:2px;justify-items:start">${statusPill(x.status)}${x.t.stage && isActive(x.status) ? `<small class="muted" style="font-size:12px">${esc(x.t.stage)}</small>` : ''}</span></div>`; }).join('');
@@ -1488,15 +1736,16 @@ function renderDesk(){
   $('#d-needest').checked = !!S.desk.needEst;
   let list = sortRows(filterBy(rows, S.desk.status, S.desk.q), S.desk.sort);
   if (S.desk.needEst) list = list.filter(x => tq.includes(x.id));
+  list = groupProjects(list); const pc = projCounts(rows);
   const L = $('.js-list', sec);
   if (!rows.length){ L.innerHTML = loadingOrEmpty().replace('填寫第一張需求', '先試填一張'); return; }
   if (!list.length){ L.innerHTML = loadingOrEmpty('filtered'); return; }
   L.innerHTML = listHead(S.desk) +
-    list.map(x => { const di = dueInfo(x);
-      const flags = [estTag(x), x.manual ? '<span class="tag">自行登錄</span>' : '', x.t.stage && isActive(x.status) ? `<span class="tag">${esc(x.t.stage)}</span>` : '', x.r.offSchedule ? '<span class="tag warn">插件</span>' : '', x.r.backfill ? '<span class="tag">補填</span>' : '', x.r.edits ? `<span class="tag">變更 ${num(x.r.edits)}</span>` : '', x.r.rating ? `<span class="tag">★ ${num(x.r.rating)}</span>` : ''].join(' ');
+    list.map((x, i) => { const di = dueInfo(x);
+      const flags = [estTag(x), projTag(x, pc), x.manual ? '<span class="tag">自行登錄</span>' : '', x.t.stage && isActive(x.status) ? `<span class="tag">${esc(x.t.stage)}</span>` : '', x.r.offSchedule ? '<span class="tag warn">插件</span>' : '', x.r.backfill ? '<span class="tag">補填</span>' : '', x.r.edits ? `<span class="tag">變更 ${num(x.r.edits)}</span>` : '', x.r.rating ? `<span class="tag">★ ${num(x.r.rating)}</span>` : ''].join(' ');
       const sel = x.status === 'Withdrawn' ? statusPill('Withdrawn')
         : `<select data-act="quick-status" data-id="${esc(x.id)}" aria-label="狀態">${OWNER_STATUSES.map(s => `<option value="${s}" ${s === x.status ? 'selected' : ''}>${STATUS[s].zh}</option>`).join('')}</select>`;
-      return `<div class="row" role="button" tabindex="0" data-act="open" data-id="${esc(x.id)}">
+      return `<div class="row${pjCls(list, i, pc)}" role="button" tabindex="0" data-act="open" data-id="${esc(x.id)}">
         <span class="r-no mono">${isUnread(x) ? '<span class="udot" title="新需求，還沒點開" aria-label="新需求，還沒點開"></span>' : ''}${esc(x.r.no || x.id)}</span>
         <span class="r-main"><span class="r-title">${esc(x.r.title)} ${flags}</span><span class="r-meta">${rowMeta(x.r)}</span></span>
         <span class="r-due"><span>${esc(showD(x.r.dueDate || x.t.deliveredDate))}</span><small class="${di.cls}">${esc(di.txt)}</small></span>
@@ -1512,7 +1761,7 @@ async function writeTrack(id, patch){
   catch(e){ handleWriteError(e); return false; }
 }
 function snapshotOf(r){
-  const keys = ['no','title','proposal','company','category','channels','qty','planner','briefDate','dueDate','launchDate','createdAt','urgency','leadDays','offSchedule','backfill','rating','edits'];
+  const keys = ['projectNo','projectTitle','seq','appended','no','title','proposal','company','category','channels','qty','planner','briefDate','dueDate','launchDate','createdAt','urgency','leadDays','offSchedule','backfill','rating','edits'];
   const o = {}; for (const k of keys) o[k] = r[k] ?? null; return o;
 }
 async function writeKpi(id, patch){
@@ -1567,7 +1816,7 @@ function detailHTML(x){
   const r = x.r; const li = r.leadDays != null ? `D+${num(r.leadDays)}` : '';
   const link = safeUrl(r.refLink);
   return `<dl class="kv">
-    <dt>編號</dt><dd class="mono">${esc(r.no || x.id)}</dd>
+    <dt>編號</dt><dd class="mono">${esc(r.no || x.id)}${r.appended ? ' <span class="tag">追加製作物</span>' : ''}</dd>
     <dt>負責企劃</dt><dd>${esc(r.planner) || '—'}</dd>
     ${r.company ? `<dt>業務單位</dt><dd>${esc(r.company)}</dd>` : ''}
     ${r.proposal ? `<dt>申議書編號</dt><dd>${esc(r.proposal)}</dd>` : ''}
@@ -1608,7 +1857,7 @@ function renderDrawer(){
   else if (S.drawerMode === 'edit') body = editDrawer(x);
   else body = viewerDrawer(x);
   dw.innerHTML = head + `<div class="dw-body">${body}</div>`;
-  if (S.isOwner) drawerSync();
+  if (S.isOwner) drawerSync(); else refreshUnits();
 }
 function viewerDrawer(x){
   const mine = S.uid && x.r.createdBy === S.uid;
@@ -1624,6 +1873,7 @@ function viewerDrawer(x){
   }
   return `<section class="dw-sec"><h4>製作進度</h4>${progressHTML(x)}</section>
     <section class="dw-sec"><h4>需求內容</h4>${detailHTML(x)}</section>
+    ${projectHTML(x)}
     ${rate}
     ${canEditReq ? `<div class="dw-actions"><button class="btn" data-act="edit-req">修改需求</button>${x.status === 'Open' ? `<button class="btn danger ${S.armedDelete ? 'armed' : ''}" data-act="withdraw">${S.armedDelete ? '確定撤回？再按一次' : '撤回需求'}</button>` : ''}</div>
       <p class="hint">設計開始製作後的修改會記錄為「需求變更」。</p>` : ''}`;
@@ -1653,7 +1903,7 @@ async function saveEdit(ev){
   const v = id => ($('#' + id)?.value ?? '').trim();
   const upd = {
     title:v('e-title'), channels:$$('#edit-form .chips input:checked').map(i => i.value),
-    items:readItems($('#e-items')), specsNote:v('e-specs-note'),
+    items:cleanItems(readItems($('#e-items'))), specsNote:v('e-specs-note'),
     briefDate:v('e-brief'), dueDate:v('e-due'), launchDate:v('e-launch'),
     ...(() => { const fp = readLinks($('#e-paths')), rl = readLinks($('#e-links')); return {filePaths:fp, refLinks:rl, filePath:fp[0] || '', refLink:rl[0] || ''}; })(),
     notes:v('e-notes'),
@@ -1705,7 +1955,8 @@ function ownerDrawer(x){
       <button type="button" class="btn danger ${S.armedDelete ? 'armed' : ''}" data-act="delete">${S.armedDelete ? '確定刪除？再按一次' : '刪除這張需求'}</button></div>
   </form>
   <!--LOADCARD-->
-  <section class="dw-sec"><h4>需求內容</h4>${detailHTML(x)}</section>`;
+  <section class="dw-sec"><h4>需求內容</h4>${detailHTML(x)}</section>
+  ${projectHTML(x)}`;
 }
 function moreHTML(id, list, filled, inner){
   const n = filled.filter(Boolean).length;
@@ -1966,7 +2217,7 @@ function wAuto(x){
   let content;
   const cap = lines => lines.length > 4 ? [...lines.slice(0, 3), `…等 ${lines.length} 項規格`] : lines;
   if (Array.isArray(r.items) && r.items.length){
-    const lines = r.items.map(it => [it.name, sizeLabel(it.size, isPhysical(r.category, r.channels)), it.qty ? '×' + it.qty : ''].filter(Boolean).join(' '));
+    const lines = r.items.map(it => [it.name, sizeLabel(it.size, isPhysical(r.category, r.channels), it.unit), it.qty ? '×' + it.qty : ''].filter(Boolean).join(' '));
     content = cap(lines.length > 1 ? lines.map((l, i) => `${i+1}. ${l}`) : lines).join('\n');
   } else if (r.specs && !x.manual) content = cap(String(r.specs).split(/\n+/).filter(Boolean)).join('\n');
   else content = `${CAT[r.category]?.zh || ''}${num(r.qty, 1) > 1 ? ' ×' + num(r.qty, 1) : ''}`;
@@ -1991,11 +2242,16 @@ function wAuto(x){
 function weeklyRows(){
   const fri = parseD(S.weekFri) || nextFriday(); const from = addDays(fri, -6);
   const order = t => WTYPES.indexOf(t);
-  return allRows(true).filter(x => !x.gone && x.status !== 'Withdrawn' && x.status !== 'Cancel')
+  const rows = allRows(true).filter(x => !x.gone && x.status !== 'Withdrawn' && x.status !== 'Cancel')
     .filter(x => !(x.k && x.k.weekly && x.k.weekly.hide))
     .filter(x => { if (isActive(x.status)) return true; if (x.status === 'Done'){ const d = parseD(x.t.deliveredDate); return d && d >= from && d <= fri; } return false; })
-    .map(x => { const a = wAuto(x); const w = (x.k && x.k.weekly) || {}; const v = {}; for (const k of Object.keys(a)) v[k] = (w[k] !== undefined && w[k] !== '') ? w[k] : a[k]; if (v.status === 'done' && !(w.next !== undefined && w.next !== '')) v.next = a.next = '-'; return {x, v, a}; })
-    .sort((p, q) => (order(p.v.type) - order(q.v.type)) || String(p.x.r.dueDate || '9999').localeCompare(String(q.x.r.dueDate || '9999')));
+    .map(x => { const a = wAuto(x); const w = (x.k && x.k.weekly) || {}; const v = {}; for (const k of Object.keys(a)) v[k] = (w[k] !== undefined && w[k] !== '') ? w[k] : a[k]; if (v.status === 'done' && !(w.next !== undefined && w.next !== '')) v.next = a.next = '-'; return {x, v, a, w}; });
+  // 同專案的單：沒手動改過類型的，一律用專案裡最重要的那一類，週報才會排在一起
+  const best = new Map();
+  rows.forEach(o => { const k = projKeyOf(o.x); if (!best.has(k) || order(o.a.type) < order(best.get(k))) best.set(k, o.a.type); });
+  rows.forEach(o => { if (!(o.w.type !== undefined && o.w.type !== '')) o.v.type = o.a.type = best.get(projKeyOf(o.x)); delete o.w; });
+  rows.sort((p, q) => (order(p.v.type) - order(q.v.type)) || String(p.x.r.dueDate || '9999').localeCompare(String(q.x.r.dueDate || '9999')));
+  return groupBy(rows, p => p.v.type + '|' + projKeyOf(p.x));
 }
 function renderWeekly(){
   const sec = $('#v-weekly');
@@ -2581,6 +2837,7 @@ function kpiCompute(p){
   const urgent = inP.filter(x => x.r.urgency === 'rush' || x.r.urgency === 'super');
   const superN = inP.filter(x => x.r.urgency === 'super').length;
   const off = inP.filter(x => x.r.offSchedule).length;
+  const appended = inP.filter(x => x.r.appended); const appendedUrgent = appended.filter(x => x.r.urgency === 'rush' || x.r.urgency === 'super').length;
   const changes = inP.reduce((s, x) => s + num(x.r.edits), 0);
   const leads = done.map(x => {
     const c = x.r.createdAt ? day0(new Date(x.r.createdAt)) : null; const b = parseD(x.r.briefDate); const dl = parseD(x.t.deliveredDate);
@@ -2614,7 +2871,7 @@ function kpiCompute(p){
   const estDone = done.reduce((s, x) => s + (S.load.has(x.id) ? effTotal(S.load.get(x.id)) : 0), 0);
   const adjBy = {}; let adjUp = 0;
   for (const [, L0] of S.load) for (const a of normLoad(L0).adjustments){ const d = parseD(String(a.at || '').slice(0, 10)); if (d && d >= ps && d <= pe){ const v = num(a.delta); adjBy[a.reason || '其他'] = (adjBy[a.reason || '其他'] || 0) + v; if (v > 0) adjUp += v; } }
-  return {estDone, adjBy, adjUp, p, ps, pe, inP, done, timed, manualN, late, excused, onTimeRate, satisfaction, rated, points, revisions, urgent, superN, off, changes, avgLead, hours, months, cats, planners:[...pl.values()].sort((a,b) => b.n - a.n), inds, score};
+  return {appended, appendedUrgent, estDone, adjBy, adjUp, p, ps, pe, inP, done, timed, manualN, late, excused, onTimeRate, satisfaction, rated, points, revisions, urgent, superN, off, changes, avgLead, hours, months, cats, planners:[...pl.values()].sort((a,b) => b.n - a.n), inds, score};
 }
 function summaryText(K){
   const topCat = [...K.cats].sort((a,b) => b.n - a.n)[0];
@@ -2622,6 +2879,7 @@ function summaryText(K){
   lines.push(`${periodLabel(K.p)}共處理 ${K.inP.length} 件設計工作${K.manualN ? `（需求單 ${K.inP.length - K.manualN} 件、自行登錄 ${K.manualN} 件）` : ''}，結案 ${K.done.length} 件，工作量合計 ${r1(K.points)} 點。`);
   if (K.onTimeRate != null) lines.push(`準時交件率 ${K.onTimeRate.toFixed(1)}%${K.excused.length ? `（已排除需求端資料延遲或不可抗力 ${K.excused.length} 件）` : ''}。`);
   if (K.inP.length) lines.push(`急件與特急件 ${K.urgent.length} 件，占 ${(K.urgent.length / K.inP.length * 100).toFixed(0)}%${K.superN ? `，其中特急件 ${K.superN} 件` : ''}；未於排程截止前送單的插件 ${K.off} 件。`);
+  if (K.appended.length) lines.push(`本期追加需求 ${K.appended.length} 件，其中急件 ${K.appendedUrgent} 件。`);
   if (topCat && topCat.n) lines.push(`需求以「${topCat.zh}」${topCat.n} 件最多。`);
   if (K.satisfaction != null) lines.push(`需求者平均滿意度 ${K.satisfaction.toFixed(2)} / 5（${K.rated.length} 件評分）。`);
   if (K.revisions != null) lines.push(`平均修改 ${K.revisions.toFixed(1)} 次${K.changes ? `，製作期間需求變更 ${K.changes} 次` : ''}。`);
@@ -2939,19 +3197,47 @@ document.addEventListener('click', ev => {
   if (hb){ S.period = {...S.period, h:+hb.dataset.half}; renderKpi(); return; }
   const pr = ev.target.closest('[data-preset]');
   if (pr){
-    const p = getPresets()[+pr.dataset.preset]; const box = $('#f-items'); if (!box || !p) return;
+    const p = getPresets()[+pr.dataset.preset]; const blk = pr.closest('.blk'); const box = blk && $('.items', blk); if (!box || !p) return;
     const rowsEl = $$('.it-row', box); let row = rowsEl[rowsEl.length - 1];
     if (!row || $('.it-name', row).value.trim() || $('.it-size', row).value.trim()) row = addItemRow(box);
-    $('.it-name', row).value = p[1]; $('.it-size', row).value = p[2];
-    const chs = $$('#f-channels input'); if (!chs.some(i => i.checked && p[0].includes(i.value))){ const ch = chs.find(i => p[0].includes(i.value)); if (ch) ch.checked = true; }
+    $('.it-name', row).value = p[1]; applyPresetSize(row, p);
+    const chs = $$('.b-chips input', blk); if (!chs.some(i => i.checked && p[0].includes(i.value))){ const ch = chs.find(i => p[0].includes(i.value)); if (ch){ ch.checked = true; updateSizeHints(); } }
     $('.it-qty', row).focus();
     patchStub(); saveDraft(); return;
   }
   const a = ev.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
   if (act === 'quick-status') return;
+  if (act === 'pj-open'){ if (S.drawerDirty && !confirm('這張還有沒儲存的修改，確定要切換？')) return; openDrawer(a.dataset.id); return; }
+  if (act === 'append-proj'){ const x = findRow(a.dataset.id); if (x) startAppend(x); return; }
+  if (act === 'append-cancel'){ cancelAppend(); return; }
+  if (act === 'blk-add'){
+    const wrap = $('#f-blks'); wrap.insertAdjacentHTML('beforeend', blockHTML()); syncBlocks(); patchStub(); saveDraft();
+    const el = wrap.lastElementChild; el.scrollIntoView({block:'start', behavior:'smooth'}); $('.b-cat', el)?.focus({preventScroll:true}); return;
+  }
+  if (act === 'blk-del'){
+    const el = a.closest('.blk'); if (!el || formBlocks().length < 2) return;
+    const b = readBlock(el, {});
+    if ((b.category || b.items.length || b.specsNote) && a.dataset.armed !== '1'){
+      a.dataset.armed = '1'; a.textContent = '確定移除？再按一次'; a.classList.add('danger');
+      setTimeout(() => { if (a.isConnected){ a.dataset.armed = ''; a.textContent = '移除'; a.classList.remove('danger'); } }, 3000); return;
+    }
+    el.remove(); syncBlocks(); showErrors({}); patchStub(); saveDraft(); return;
+  }
+  if (act === 'blk-cat'){ const w = a.closest('.cat-wrap'); $('.cats', w).classList.remove('picked'); a.hidden = true; ($('.b-cat:checked', w) || $('.b-cat', w))?.focus(); return; }
+  if (act === 'blk-dates'){
+    const el = a.closest('.blk'); const box = $('.b-dates', el); const show = box.hidden;
+    box.hidden = !show; if (!show) $$('input', box).forEach(i => { i.value = ''; });
+    a.textContent = show ? '改回同專案日期' : '這項另訂日期'; if (show) $('.b-due', box).focus();
+    patchStub(); saveDraft(); return;
+  }
   if (act === 'link-add'){ const box = a.closest('.links'); $('.lk-rows', box).insertAdjacentHTML('beforeend', linkRowHTML('', a.dataset.ph || '')); $('.lk-rows', box).lastElementChild.querySelector('input').focus(); if (a.closest('#drawer')) S.drawerDirty = true; return; }
   if (act === 'link-del'){ const box = a.closest('.links'); const ph = $('[data-act="link-add"]', box).dataset.ph || ''; a.closest('.lk-row').remove(); if (!$('.lk-row', box)) $('.lk-rows', box).innerHTML = linkRowHTML('', ph); if (a.closest('#drawer')) S.drawerDirty = true; else { saveDraft(); } return; }
+  if (act === 'it-unit'){
+    const row = a.closest('.it-row'); row.dataset.unit = rowUnit(row) === 'mm' ? 'px' : 'mm'; row.dataset.uset = '1'; refreshUnits();
+    if (a.closest('#drawer')) S.drawerDirty = true; else { patchStub(); saveDraft(); }
+    return;
+  }
   if (act === 'item-add'){ const row = addItemRow(a.closest('.items')); $('.it-name', row).focus(); if (a.closest('#drawer')) S.drawerDirty = true; return; }
   if (act === 'item-del'){
     const box = a.closest('.items'); a.closest('.it-row').remove();
@@ -3052,7 +3338,7 @@ document.addEventListener('change', ev => {
   if (t.id === 'f-company'){ const o = $('#f-company-other'); if (o){ o.hidden = t.value !== OTHER_BU; if (!o.hidden) o.focus(); } }
   if (t.id === 'backup-file' && t.files && t.files[0]){ importBackup(t.files[0]); t.value = ''; return; }
   if (t.id === 'b-sort' || t.id === 'd-sort'){ const st = t.id === 'd-sort' ? S.desk : S.board; const [key, dir] = t.value.split(':'); st.sort = key ? {key, dir} : null; renderCurrent(); return; }
-  if (t.classList && t.classList.contains('it-size')) t.value = normSize(t.value);
+  if (t.classList && t.classList.contains('it-size')) applyTypedSize(t);
   if (t.id === 'b-mine'){ S.board.mine = t.checked; renderBoard(); return; }
   if (t.id === 'k-year'){ S.period = {...S.period, y:+t.value}; renderKpi(); return; }
   if (t.name === 'o-diff' || t.id === 'm-cat' || t.id === 'm-qty') refreshAuto();
@@ -3061,15 +3347,21 @@ document.addEventListener('change', ev => {
     if (t.dataset.imp === 'on') r.on = t.checked; else if (t.dataset.imp === 'cat') r.cat = t.value; else if (t.dataset.imp === 'qty') r.qty = Math.max(1, Math.round(num(t.value, 1)));
     const n = S.imp.rows.filter(x => x.on && !S.kpi.has(x.id)).length; const b = $('#drawer .js-run'); if (b){ b.textContent = `匯入 ${n} 筆`; b.disabled = !n; }
   }
-  if (t.closest('#f-channels')) renderPresets();
+  if (t.closest('.b-chips')) renderPresets(t.closest('.blk'));
+  if (t.classList && t.classList.contains('b-cat')){ const w = t.closest('.cat-wrap'); $('.cats', w).classList.add('picked'); $('[data-act="blk-cat"]', w).hidden = false; syncBlocks(); }
   if (t.classList && t.classList.contains('it-name')){
     const row = t.closest('.it-row'); const sz = row && $('.it-size', row);
-    if (sz && !sz.value.trim()){ const hits = [...new Set(getPresets().filter(x => x[1] === t.value.trim()).map(x => x[2]))]; if (hits.length === 1) sz.value = hits[0]; }
+    if (sz && !sz.value.trim()){ const ps = getPresets().filter(x => x[1] === t.value.trim()); if (new Set(ps.map(x => x[2])).size === 1) applyPresetSize(row, ps[0]); }
   }
   if (t.closest('#req-form')){ patchStub(); saveDraft(); updateSizeHints(); }
+  else if (t.closest('#edit-form')) refreshUnits();
 });
 document.addEventListener('input', ev => {
   const t = ev.target;
+  if (t.classList && (t.classList.contains('it-size') || t.classList.contains('it-name'))){
+    const row = t.closest('.it-row'); if (row && t.classList.contains('it-size') && !t.value.trim()){ delete row.dataset.uset; row.dataset.unit = ''; }
+    refreshUnits();
+  }
   if (t.closest('#req-form')){ patchStub(); clearTimeout(saveDraft._t); saveDraft._t = setTimeout(saveDraft, 400); }
   if (t.id === 'f-qty') t.dataset.touched = '1';
   if (t.id === 'b-q'){ S.board.q = t.value.trim(); renderBoard(); }
@@ -3094,10 +3386,10 @@ document.addEventListener('keydown', ev => {
     if (ev.target.id === 'tri-start' || ev.target.id === 'tri-end') S.triage[ev.target.id === 'tri-start' ? 'start' : 'end'] = ev.target.value;
     triageAdvance(true); return;
   }
-  if (ev.key === 'Enter' && !ev.isComposing && ev.target.closest && ev.target.closest('.it-row')){
+  if (ev.key === 'Enter' && !ev.isComposing && ev.target.tagName === 'INPUT' && ev.target.closest && ev.target.closest('.it-row')){
     ev.preventDefault();
     const row = ev.target.closest('.it-row'); const box = row.closest('.items');
-    if (ev.target.classList.contains('it-size')) ev.target.value = normSize(ev.target.value);
+    if (ev.target.classList.contains('it-size')) applyTypedSize(ev.target);
     const next = row.nextElementSibling || addItemRow(box);
     $('.it-name', next).focus(); return;
   }
