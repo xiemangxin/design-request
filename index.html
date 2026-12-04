@@ -154,6 +154,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .pj-item:hover{background:var(--surface-2)}
 .pj-item.on{background:var(--accent-soft);cursor:default}
 .pj-item .mono{font-size:12.5px;color:var(--ink-2)}
+.psug{display:grid;gap:8px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-radius:10px;padding:12px 14px}
+.psug-h{display:grid;gap:2px;font-size:13px}
+.psug-h span{color:var(--ink-2)}
+.psug-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13.5px;padding-top:8px;border-top:1px solid var(--line)}
+.psug-row .mono{font-size:12.5px;color:var(--ink-2)}
+.psug-t{font-weight:600;flex:1 1 8em;min-width:0;overflow-wrap:anywhere}
+.psug-row .muted{font-size:12px}
+.psug-off{appearance:none;border:0;background:none;padding:0;justify-self:start;color:var(--ink-3);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
+.psug-off:hover{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative;display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;background:var(--surface);user-select:none}
 .chip input{position:absolute;opacity:0;pointer-events:none}
@@ -1044,7 +1053,7 @@ function formHTML(){
           <div class="field"><label class="req" for="f-planner">負責企劃</label><input type="text" id="f-planner" autocomplete="name" placeholder="你的名字"><span class="err" data-err="planner" hidden></span></div>
           <div class="field js-company"></div>
         </div>
-        <div class="field"><label class="req" for="f-title">專案／檔期名稱</label><input type="text" id="f-title" placeholder="例：週年慶檔期（11/1–11/30）官網與社群素材"><span class="err" data-err="title" hidden></span></div>
+        <div class="field"><label class="req" for="f-title">專案／檔期名稱</label><input type="text" id="f-title" placeholder="例：週年慶檔期（11/1–11/30）官網與社群素材" autocomplete="off"><span class="hint js-title-hint">同一個專案之後要加做東西，不用另開新專案：輸入相同名稱會出現既有專案，選「追加到這個專案」，編號就會接續。</span><span class="err" data-err="title" hidden></span><div class="psug js-psug" hidden></div></div>
       </section>
 
       <section class="card fsec">
@@ -1158,6 +1167,7 @@ function applyAppend(){
     if (ti.value !== A.title) ti.value = A.title;
     ti.readOnly = true;
   } else ti.readOnly = false;
+  renderProjSuggest();
 }
 function patchStub(){
   const sec = $('#v-new'); if (!sec.dataset.built) return;
@@ -1279,7 +1289,7 @@ function resetForm(){
   const form = $('#req-form'); if (!form) return;
   // 追加前暫存的草稿：追加送出後放回去
   const prev = S.append ? LS.get('dr.draft.prev') : null;
-  S.append = null; LS.del('dr.draft'); LS.del('dr.draft.prev');
+  S.append = null; S.sugOff = new Set(); LS.del('dr.draft'); LS.del('dr.draft.prev');
   if (prev){ LS.set('dr.draft', prev); $('#v-new').dataset.built = ''; renderNew(); return; }
   const planner = $('#f-planner').value; const company = $('#f-company')?.value || '';
   form.reset(); $('#f-planner').value = planner; if ($('#f-company')) $('#f-company').value = company;
@@ -1388,26 +1398,87 @@ function projectHTML(x){
   const pno = projOf(x.r); if (!pno) return '';
   const sib = allRows(S.isOwner).filter(y => !y.manual && projOf(y.r) === pno).sort((a, b) => seqOf(a.r) - seqOf(b.r));
   const mine = S.uid && x.r.createdBy === S.uid;
-  const canAppend = !x.gone && (S.isOwner ? !S.demo : (mine && !S.readOnly && S.canWrite !== false));
+  const canAppend = !x.gone && (S.isOwner ? !S.demo : (!S.readOnly && S.canWrite !== false));
   if (sib.length < 2 && !canAppend) return '';
   return `<section class="dw-sec"><h4>專案 <span class="mono muted" style="font-weight:500">${esc(pno)}</span>${sib.length > 1 ? ` <span class="tag">共 ${sib.length} 項</span>` : ''}</h4>
     ${sib.length > 1 ? `<div class="pj-list">${sib.map(y => { const on = y.id === x.id;
       return `<button type="button" class="pj-item${on ? ' on' : ''}" ${on ? 'aria-current="true"' : `data-act="pj-open" data-id="${esc(y.id)}"`}><span class="mono">${esc(y.r.no || y.id)}</span><span>${esc(CAT[y.r.category]?.zh || y.r.title || '')}</span>${y.r.appended ? '<span class="tag">追加</span>' : ''}<span class="grow"></span>${statusPill(y.status)}</button>`; }).join('')}</div>` : ''}
-    ${canAppend ? `<div><button type="button" class="btn sm" data-act="append-proj" data-id="${esc(x.id)}">＋ 追加製作物</button></div><p class="hint">同專案要加做其他東西時使用：會另開新的需求單、編號接續，原本這張不會變動。</p>` : ''}
+    ${canAppend ? `<div><button type="button" class="btn sm" data-act="append-proj" data-id="${esc(x.id)}">＋ 追加製作物</button></div><p class="hint">同專案要加做其他東西時使用：會另開新的需求單、編號接續，原本這張不會變動。${!S.isOwner && !mine ? `這個專案原本由 ${esc(x.r.planner || '其他企劃')} 送單，追加的需求單會記在你名下。` : ''}</p>` : ''}
   </section>`;
+}
+const normTitle = v => String(v || '').toLowerCase().replace(/[\s()（）【】\[\]「」『』〈〉《》<>_\-–—\/／\\·・、,，.。:：;；!！?？'"‘’“”#＃&＆+＋*~～|｜]/g, '');
+// 既有專案（看板上本來就看得到的需求單整理而來）
+function projectIndex(){
+  const m = new Map();
+  for (const r of data().requests.values()){
+    if (!r || r.withdrawn) continue;
+    const k = projOf(r); if (!k) continue;
+    let p = m.get(k);
+    if (!p){ p = {no:k, title:'', n:0, planner:'', company:'', last:'', mine:false, r}; m.set(k, p); }
+    p.n++;
+    if ((r.createdAt || '') >= p.last){ p.last = r.createdAt || ''; p.planner = r.planner || p.planner; }
+    p.title = r.projectTitle || p.title || r.title || '';
+    p.company = p.company || r.company || '';
+    if (S.uid && r.createdBy === S.uid) p.mine = true;
+    if (seqOf(r) < seqOf(p.r)) p.r = r;
+  }
+  return [...m.values()];
+}
+// 名稱相近：完全相同 > 開頭相同 > 包含（較短的一方至少 4 個字，或占較長的一半以上），只看近半年
+function matchProjects(input){
+  const q = normTitle(input); if (q.length < 2) return [];
+  const cutoff = new Date(Date.now() - 183 * 864e5).toISOString(); const off = S.sugOff || new Set();
+  return projectIndex().map(p => {
+    const t = normTitle(p.title); if (t.length < 2 || off.has(p.no) || p.last < cutoff) return null;
+    const short = Math.min(t.length, q.length), long = Math.max(t.length, q.length);
+    const score = t === q ? 3 : (t.startsWith(q) || q.startsWith(t)) && (short >= 2) ? 2 : (t.includes(q) || q.includes(t)) && (short >= 4 || short / long >= 0.5) ? 1 : 0;
+    return score ? {...p, score} : null;
+  }).filter(Boolean).sort((a, b) => (b.score - a.score) || (b.mine - a.mine) || b.last.localeCompare(a.last)).slice(0, 4);
+}
+function renderProjSuggest(){
+  const sec = $('#v-new'); const box = $('.js-psug', sec); if (!box) return;
+  const hint = $('.js-title-hint', sec); if (hint) hint.hidden = !!S.append;
+  const list = S.append ? [] : matchProjects($('#f-title')?.value);
+  const html = list.length ? `<div class="psug-h"><b>已有名稱相近的專案</b><span>如果是同一個專案要加做東西，選「追加到這個專案」，已填的內容會保留、編號接續；不是的話不用理會。</span></div>
+    ${list.map(p => `<div class="psug-row"><span class="mono">${esc(p.no)}</span><span class="psug-t">${esc(p.title)}</span><span class="muted">${esc([p.planner, `${p.n} 項`, p.last ? showD(new Date(p.last)) + ' 送單' : ''].filter(Boolean).join(' · '))}</span><button type="button" class="btn sm" data-act="psug-pick" data-no="${esc(p.no)}">追加到這個專案</button></div>`).join('')}
+    <button type="button" class="psug-off" data-act="psug-off" data-nos="${esc(list.map(p => p.no).join(','))}">這是新專案，不用提示</button>` : '';
+  if (box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; }
+  box.hidden = !list.length;
+}
+function setCompanyIfEmpty(v){
+  const sel = $('#f-company'); if (!v || !sel) return;
+  const cur = sel.value === OTHER_BU ? ($('#f-company-other')?.value || '').trim() : sel.value; if (cur) return;
+  if (sel.tagName !== 'SELECT'){ sel.value = v; return; }
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+  else { sel.value = OTHER_BU; const o = $('#f-company-other'); if (o){ o.hidden = false; o.value = v; } }
+}
+// 從名稱建議直接轉成追加：已填的製作物、日期都保留，空著的業務單位與檔案路徑用原專案帶入
+function attachToProject(pno){
+  const p = projectIndex().find(x => x.no === pno); if (!p) return;
+  S.append = {projectNo:pno, title:p.title, company:p.company, inline:true};
+  setCompanyIfEmpty(p.company);
+  if (!readLinks($('#f-paths')).length){ const fp = asList(p.r.filePaths, p.r.filePath); if (fp.length) $('#f-paths .lk-rows').innerHTML = fp.map(u => linkRowHTML(u, PATH_PH)).join(''); }
+  applyAppend(); showErrors({}); patchStub(); saveDraft();
+  toast(`已改為追加到 ${pno}`);
 }
 function startAppend(x){
   const r = x.r; const pno = projOf(r); const title = r.projectTitle || r.title || '';
   // 手上正在填的草稿先收起來，取消追加或追加送出後還原
   let cur = null; try { cur = JSON.parse(LS.get('dr.draft') || 'null'); } catch(e){}
   if (!(cur && cur.append)){ if (cur) LS.set('dr.draft.prev', JSON.stringify(cur)); else LS.del('dr.draft.prev'); }
-  LS.set('dr.draft', JSON.stringify({planner:r.planner || LS.get('dr.planner') || '', title, briefDate:'', dueDate:'', launchDate:'', filePaths:asList(r.filePaths, r.filePath), refLinks:asList(r.refLinks, r.refLink), notes:'', blocks:[{}], append:{projectNo:pno, title, company:r.company || ''}}));
+  const own = S.isOwner || (S.uid && r.createdBy === S.uid);
+  LS.set('dr.draft', JSON.stringify({planner:(own ? r.planner : '') || LS.get('dr.planner') || '', title, briefDate:'', dueDate:'', launchDate:'', filePaths:asList(r.filePaths, r.filePath), refLinks:asList(r.refLinks, r.refLink), notes:'', blocks:[{}], append:{projectNo:pno, title, company:r.company || ''}}));
   closeDrawer();
   $('#v-new').dataset.built = '';
   if (location.hash === '#new') renderNew(); else location.hash = 'new';
   window.scrollTo(0, 0);
 }
 function cancelAppend(){
+  // 從名稱建議轉成追加的：只取消追加，已填內容保留
+  if (S.append && S.append.inline){
+    S.sugOff = new Set([...(S.sugOff || []), S.append.projectNo]);
+    S.append = null; applyAppend(); patchStub(); saveDraft(); $('#f-title').focus(); return;
+  }
   const prev = LS.get('dr.draft.prev'); LS.del('dr.draft.prev');
   if (prev) LS.set('dr.draft', prev); else LS.del('dr.draft');
   S.append = null; $('#v-new').dataset.built = ''; renderNew(); window.scrollTo(0, 0);
@@ -3211,6 +3282,8 @@ document.addEventListener('click', ev => {
   if (act === 'pj-open'){ if (S.drawerDirty && !confirm('這張還有沒儲存的修改，確定要切換？')) return; openDrawer(a.dataset.id); return; }
   if (act === 'append-proj'){ const x = findRow(a.dataset.id); if (x) startAppend(x); return; }
   if (act === 'append-cancel'){ cancelAppend(); return; }
+  if (act === 'psug-pick'){ attachToProject(a.dataset.no); return; }
+  if (act === 'psug-off'){ S.sugOff = new Set([...(S.sugOff || []), ...String(a.dataset.nos || '').split(',').filter(Boolean)]); renderProjSuggest(); $('#f-title').focus(); return; }
   if (act === 'blk-add'){
     const wrap = $('#f-blks'); wrap.insertAdjacentHTML('beforeend', blockHTML()); syncBlocks(); patchStub(); saveDraft();
     const el = wrap.lastElementChild; el.scrollIntoView({block:'start', behavior:'smooth'}); $('.b-cat', el)?.focus({preventScroll:true}); return;
@@ -3351,7 +3424,7 @@ document.addEventListener('change', ev => {
   if (t.classList && t.classList.contains('b-cat')){ const w = t.closest('.cat-wrap'); $('.cats', w).classList.add('picked'); $('[data-act="blk-cat"]', w).hidden = false; syncBlocks(); }
   if (t.classList && t.classList.contains('it-name')){
     const row = t.closest('.it-row'); const sz = row && $('.it-size', row);
-    if (sz && !sz.value.trim()){ const ps = getPresets().filter(x => x[1] === t.value.trim()); if (new Set(ps.map(x => x[2])).size === 1) applyPresetSize(row, ps[0]); }
+    if (sz && !sz.value.trim()){ const ps = getPresets().filter(x => x[1] === t.value.trim()); if (new Set(ps.map(x => x[2])).size === 1){ applyPresetSize(row, ps[0]); sz.dataset.auto = '1'; } }
   }
   if (t.closest('#req-form')){ patchStub(); saveDraft(); updateSizeHints(); }
   else if (t.closest('#edit-form')) refreshUnits();
@@ -3360,8 +3433,10 @@ document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.classList && (t.classList.contains('it-size') || t.classList.contains('it-name'))){
     const row = t.closest('.it-row'); if (row && t.classList.contains('it-size') && !t.value.trim()){ delete row.dataset.uset; row.dataset.unit = ''; }
+    if (t.classList.contains('it-size')) delete t.dataset.auto;
     refreshUnits();
   }
+  if (t.id === 'f-title') renderProjSuggest();
   if (t.closest('#req-form')){ patchStub(); clearTimeout(saveDraft._t); saveDraft._t = setTimeout(saveDraft, 400); }
   if (t.id === 'f-qty') t.dataset.touched = '1';
   if (t.id === 'b-q'){ S.board.q = t.value.trim(); renderBoard(); }
@@ -3379,6 +3454,12 @@ document.addEventListener('submit', ev => {
   else if (ev.target.id === 'setup-form') saveSetup(ev);
   else ev.preventDefault();
 });
+document.addEventListener('focusin', ev => {
+  const t = ev.target;
+  if (t.classList && t.classList.contains('it-size') && t.dataset.auto){ t.select(); t.dataset.sel = '1'; }
+});
+// 點進去時 mouseup 會把剛選好的範圍取消，攔一次
+document.addEventListener('mouseup', ev => { const t = ev.target; if (t.dataset && t.dataset.sel){ ev.preventDefault(); delete t.dataset.sel; } });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && !$('#drawer').hidden){ closeDrawer(); return; }
   if (ev.key === 'Enter' && !ev.isComposing && S.drawerMode === 'triage' && !$('#drawer').hidden && !ev.target.matches('button, textarea, a')){
