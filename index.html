@@ -510,6 +510,38 @@ details.more>summary .muted{font-weight:500;font-size:12px}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ld0:#33262a;--ld1:#4a2f36;--ld2:#6b3d48;--ld3:#c97e8c;--ld4:#e08d9c;--ld5:#f79ba8;--ldt0:#f3e4e7;--ldt1:#f3e4e7;--ldt2:#f8eaed;--ldt3:#2a1418;--ldt4:#2a1418;--ldt5:#2a1418;} }
 :root[data-theme="dark"]{--ld0:#33262a;--ld1:#4a2f36;--ld2:#6b3d48;--ld3:#c97e8c;--ld4:#e08d9c;--ld5:#f79ba8;--ldt0:#f3e4e7;--ldt1:#f3e4e7;--ldt2:#f8eaed;--ldt3:#2a1418;--ldt4:#2a1418;--ldt5:#2a1418;}
 .udot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--st-crit);margin-right:7px;vertical-align:middle;position:relative;top:-1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--st-crit) 16%,transparent)}
+/* 修改紀錄、提出變更、通知 */
+.dw-h4row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chlog{display:grid;font-size:13px}
+.chlog li{display:grid;gap:3px;padding:8px 0;border-top:1px solid var(--line)}
+.chlog li:first-child{border-top:0;padding-top:2px}
+.cl-h{color:var(--ink-3);font-size:12px}
+.cl-f{color:var(--ink-2);overflow-wrap:anywhere;white-space:pre-line}
+.cl-f b{color:var(--ink);font-weight:600}
+.creq{display:grid;gap:10px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-radius:10px;padding:12px 14px}
+.creq-i{display:grid;gap:4px;font-size:13.5px}
+.creq-i+.creq-i{border-top:1px solid var(--line);padding-top:10px}
+.creq-i p{white-space:pre-line;overflow-wrap:anywhere}
+.creq-i .muted{font-size:12px}
+.bellw{position:relative;display:flex}
+.bell{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);width:34px;height:30px;border-radius:999px;display:inline-grid;place-items:center;cursor:pointer;position:relative;padding:0}
+.bell:hover,.bell[aria-expanded="true"]{color:var(--ink);background:var(--surface-2)}
+.bell svg{width:16px;height:16px;display:block}
+.bell .bn{position:absolute;top:-6px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--st-crit);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 2px var(--surface)}
+.bellpop{position:absolute;right:0;top:calc(100% + 8px);width:min(380px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:40;display:grid;align-content:start}
+.bp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
+.bp-h b{font-size:14px}
+.bp-i{appearance:none;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;display:grid;grid-template-columns:8px minmax(0,1fr);gap:2px 10px;padding:10px 14px;cursor:pointer;width:100%}
+.bp-i:hover{background:var(--surface-2)}
+.bp-i:last-child{border-bottom:0}
+.bp-i .d{grid-row:span 2;width:8px;height:8px;border-radius:50%;margin-top:6px}
+.bp-i.un .d{background:var(--st-crit)}
+.bp-t{font-size:13.5px;overflow-wrap:anywhere;color:var(--ink-2)}
+.bp-i.un .bp-t{color:var(--ink);font-weight:600}
+.bp-m{font-size:12px;color:var(--ink-3);overflow-wrap:anywhere}
+.bp-e{padding:22px 14px;color:var(--ink-3);font-size:13px;text-align:center}
+@media (max-width:640px){ .bellpop{position:fixed;left:16px;right:16px;width:auto;top:calc(env(safe-area-inset-top,0px) + 64px)} }
+.histmore{display:flex;gap:8px 14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;text-align:center}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 <style>
@@ -535,6 +567,7 @@ html.gated body>header,html.gated body>main{display:none}
       <div><h1>商發部設計需求單</h1><small id="brand-sub">視覺設計需求窗口</small></div>
     </div>
     <nav class="tabs" id="tabs" aria-label="頁面"></nav>
+    <div class="bellw" id="bellw" hidden><button type="button" class="bell" id="bell" data-act="bell" aria-label="通知" aria-expanded="false" aria-controls="bellpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bn" hidden></span></button><div class="bellpop" id="bellpop" role="dialog" aria-label="通知" hidden></div></div>
     <span class="who" id="who">連線中…</span>
     <button class="btn sm authbtn" id="authbtn" hidden></button>
   </div>
@@ -598,7 +631,8 @@ const FIREBASE_CONFIG = {
     await new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
     if (!auth.currentUser) await auth.signInAnonymously();
     const base = 'spaces/' + KEY + '/';
-    try { await fs.doc(base + 'settings/main').get(); }
+    let settings0 = null;
+    try { const s0 = await fs.doc(base + 'settings/main').get(); settings0 = s0.exists ? s0.data() : null; }
     catch(e){
       if (e && e.code === 'permission-denied'){ try { localStorage.removeItem('dr.key'); } catch(_){}; gate('連結無效或已更換', '這個連結的金鑰不正確，或設計窗口已更換金鑰。請向設計窗口索取最新的連結。'); return null; }
     }
@@ -621,6 +655,13 @@ const FIREBASE_CONFIG = {
       add: d => col.add(d).then(wrapDoc).catch(e => { throw wrapErr(e); }),
       get: () => col.get(),
       onSnapshot: (n, er) => col.onSnapshot(n, e => er && er(wrapErr(e))),
+      where: (f, op, v) => wrapQ(col.where(f, op, v)),
+    });
+    // 條件查詢：只讀需要的文件（例如只讀未結案與近期結案）
+    const wrapQ = q => ({
+      where: (f, op, v) => wrapQ(q.where(f, op, v)),
+      get: () => q.get().catch(e => { throw wrapErr(e); }),
+      onSnapshot: (n, er) => q.onSnapshot(n, e => er && er(wrapErr(e))),
     });
     const db = {
       doc: p => wrapDoc(fs.doc(base + p)),
@@ -637,6 +678,17 @@ const FIREBASE_CONFIG = {
           await b.commit().catch(e => { throw wrapErr(e); });
         }
       },
+      // 多筆寫入一次送出（全部成功或全部不寫）：[路徑, 資料, 'set' | 'update' | 'delete']
+      batchWrite: async (ops) => {
+        for (let i = 0; i < ops.length; i += 400){
+          const b = fs.batch();
+          ops.slice(i, i + 400).forEach(([p, d, kind]) => { const r = fs.doc(base + p); if (kind === 'delete') b.delete(r); else if (kind === 'update') b.update(r, d); else b.set(r, d); });
+          await b.commit().catch(e => { throw wrapErr(e); });
+        }
+      },
+      // 讀取次數計費：開啟「只讀近期資料」
+      billedReads: true,
+      initialSettings: settings0,
     };
     const user = {
       isOwner: async () => owner, isManager: async () => manager, canEdit: async () => owner, can: async () => true,
@@ -882,13 +934,18 @@ function rulesText(){ return (S.settings.rules || []).map(r => String(r).replace
 /* ---------------- state ---------------- */
 const S = {
   db:null, user:null, downloads:null, uid:null, isOwner:false, canWrite:null, readOnly:false,
-  identityKnown:false, conn:'loading', loaded:{requests:false, track:false},
+  identityKnown:false, conn:'loading', loaded:{requests:false, track:false}, fresh:{}, win:false, winDay:'', histLo:null, settingsRaw:null,
   requests:new Map(), track:new Map(), kpi:new Map(), busy:new Map(), load:new Map(), loadconf:{meetingHours:4, leaves:[]}, isManager:false, pendingAdj:[], loadEdit:false, capDay:null, capConfOpen:false, capFineOpen:false, moreOpen:false, triage:null,
   settings:{...DEFAULT_SETTINGS}, kpiconf:structuredClone(DEFAULT_KPICONF),
   view:null, demo:false, demoData:null,
   board:{status:'active', mine:false, q:'', sort:null}, desk:{status:'active', q:'', sort:null},
   period:null, drawerId:null, drawerMode:'view', drawerDirty:false, armedDelete:false,
 };
+// 需求、進度、KPI、時數、看板排程：live＝目前讀取範圍內，hist＝需要時才讀的較早資料；S.requests 等是兩者合併
+const WCOLS = ['requests','track','kpi','busy','load'];
+S.live = Object.fromEntries(WCOLS.map(c => [c, new Map()]));
+S.hist = Object.fromEntries(WCOLS.map(c => [c, new Map()]));
+function remerge(c){ S[c] = S.hist[c].size ? new Map([...S.hist[c], ...S.live[c]]) : S.live[c]; }
 const queues = {};
 function enqueue(path, fn){
   const p = (queues[path] || Promise.resolve()).then(fn, fn);
@@ -941,6 +998,7 @@ function renderNav(){
   $('#tabs').innerHTML = tabs.map(([v, l]) =>
     `<button class="tab" data-view="${v}" ${S.view === v ? 'aria-current="page"' : ''}>${esc(l)}${v === 'desk' && pend ? `<span class="badge${pend !== S._badgeN ? ' pop' : ''}" title="${pend} 件還沒確認時數" aria-label="${pend} 件待評估">${pend > 99 ? '99+' : pend}</span>` : ''}${OWNER_VIEWS.includes(v) ? '<span class="lk">僅你</span>' : v === 'capacity' && S.isOwner ? '<span class="lk">主管</span>' : ''}</button>`).join('');
   S._badgeN = _bn;
+  renderBell();
   const who = $('#who');
   if (S.conn === 'none') who.innerHTML = '未連線';
   else if (!S.identityKnown) who.textContent = '連線中…';
@@ -1000,7 +1058,7 @@ function onDataNow(){
   if (S.entryPending === S.view && viewReady(S.view)) playEntry();
   refreshItemNames();
   if (S.drawerId && !S.drawerDirty && !S.loadEdit) renderDrawer();
-  if (S.isOwner) scheduleSuggestSync();
+  if (S.isOwner){ scheduleSuggestSync(); scheduleMaint(); }
 }
 
 /* ---------------- NEW REQUEST FORM ---------------- */
@@ -1313,7 +1371,7 @@ async function submitForm(ev){
   const A = S.append; const N = f.blocks.length; const split = !!A || N > 1;
   let pno, seqs;
   try {
-    if (A){ pno = A.projectNo; seqs = await reserveProjSeq(pno, projSeqFloor(pno), N); }
+    if (A){ pno = A.projectNo; seqs = await reserveProjSeq(pno, await projSeqFloorAll(pno), N); }
     else { pno = await nextSerial(); seqs = f.blocks.map((b, i) => i + 1); }
   } catch(err){ btn.disabled = false; btn.textContent = '送出需求'; handleWriteError(err); return; }
   const at = new Date().toISOString();
@@ -1326,7 +1384,7 @@ async function submitForm(ev){
       specs:b.specs, items:cleanItems(b.items), specsNote:b.specsNote, qty:b.qty, briefDate:f.briefDate, dueDate:b.dueDate, launchDate:b.launchDate,
       planner:f.planner, filePath:f.filePath, refLink:f.refLink, filePaths:f.filePaths, refLinks:f.refLinks, notes:f.notes,
       urgency:li.urg, leadDays:li.n >= 0 ? li.n : null, offSchedule:li.off, backfill:li.backfill, approved:li.urg === 'super' && !li.backfill ? f.approved : false,
-      createdAt:at, createdBy:S.uid || null, edits:0, withdrawn:false, rating:null, ratingNote:'',
+      createdAt:at, createdBy:S.uid || null, edits:0, withdrawn:false, rating:null, ratingNote:'', until:FAR,
     };
   });
   const saved = [];
@@ -1350,6 +1408,7 @@ async function submitForm(ev){
     : `<p>「${esc(f.title)}」${A ? '追加了' : '依類別拆成'} ${saved.length} 張需求單，會各自排程與追蹤：</p>
       <ul class="ok-list">${saved.map(d => `<li><span class="mono ok-no">${esc(d.no)}</span><b>${esc(CAT[d.category]?.zh || '')}</b>${urgPill(d.urgency)}<span class="muted">完稿 ${esc(showD(d.dueDate))}</span></li>`).join('')}</ul>
       ${saved.some(d => d.offSchedule) ? '<p>這次需求未在排程截止前送出，將以插件處理。</p>' : ''}`)
+    + `<p class="hint">設計開始製作前，可以在進度看板點開這張單直接修改（限這台電腦、這個瀏覽器）；開始製作後改用「提出變更」。</p>`
     + `<div class="dw-actions"><button class="btn primary" data-act="goto-board">查看進度</button><button class="btn" data-act="new-again">再填一張</button></div></div>`;
   sx.hidden = false; $('#req-form').hidden = true; window.scrollTo(0,0);
 }
@@ -1767,7 +1826,7 @@ function renderBoard(){
   sortRows(list, S.board.sort); list = groupProjects(list); const pc = projCounts(rows);
   const L = $('.js-list', sec);
   if (!rows.length){ L.innerHTML = loadingOrEmpty(); return; }
-  if (!list.length){ L.innerHTML = loadingOrEmpty('filtered'); return; }
+  if (!list.length){ L.innerHTML = loadingOrEmpty('filtered') + histMoreHTML(S.board.status, S.board.q); return; }
   L.innerHTML = listHead(S.board) +
     list.map((x, i) => { const di = dueInfo(x); const mine = S.uid && x.r.createdBy === S.uid;
       const open = x.busy ? `class="row busy"` : `class="row${pjCls(list, i, pc)}" role="button" tabindex="0" data-act="open" data-id="${esc(x.id)}"`;
@@ -1776,7 +1835,7 @@ function renderBoard(){
         <span class="r-main"><span class="r-title">${esc(x.r.title)} ${mine ? '<span class="tag">我送出的</span>' : ''}${projTag(x, pc)}${x.busy ? '<span class="tag">設計自行排程</span>' : ''}</span><span class="r-meta">${rowMeta(x.r)}</span></span>
         <span class="r-due"><span>${esc(showD(x.r.dueDate))}</span><small class="${di.cls}">${esc(di.txt)}</small></span>
         <span class="r-urg">${urgPill(x.r.urgency)}</span>
-        <span class="r-st" style="display:grid;gap:2px;justify-items:start">${statusPill(x.status)}${x.t.stage && isActive(x.status) ? `<small class="muted" style="font-size:12px">${esc(x.t.stage)}</small>` : ''}</span></div>`; }).join('');
+        <span class="r-st" style="display:grid;gap:2px;justify-items:start">${statusPill(x.status)}${x.t.stage && isActive(x.status) ? `<small class="muted" style="font-size:12px">${esc(x.t.stage)}</small>` : ''}</span></div>`; }).join('') + histMoreHTML(S.board.status, S.board.q);
 }
 
 /* ---------------- DESK (owner) ---------------- */
@@ -1810,30 +1869,34 @@ function renderDesk(){
   list = groupProjects(list); const pc = projCounts(rows);
   const L = $('.js-list', sec);
   if (!rows.length){ L.innerHTML = loadingOrEmpty().replace('填寫第一張需求', '先試填一張'); return; }
-  if (!list.length){ L.innerHTML = loadingOrEmpty('filtered'); return; }
+  if (!list.length){ L.innerHTML = loadingOrEmpty('filtered') + histMoreHTML(S.desk.status, S.desk.q); return; }
   L.innerHTML = listHead(S.desk) +
     list.map((x, i) => { const di = dueInfo(x);
-      const flags = [estTag(x), projTag(x, pc), x.manual ? '<span class="tag">自行登錄</span>' : '', x.t.stage && isActive(x.status) ? `<span class="tag">${esc(x.t.stage)}</span>` : '', x.r.offSchedule ? '<span class="tag warn">插件</span>' : '', x.r.backfill ? '<span class="tag">補填</span>' : '', x.r.edits ? `<span class="tag">變更 ${num(x.r.edits)}</span>` : '', x.r.rating ? `<span class="tag">★ ${num(x.r.rating)}</span>` : ''].join(' ');
+      const flags = [estTag(x), projTag(x, pc), x.manual ? '<span class="tag">自行登錄</span>' : '', x.t.stage && isActive(x.status) ? `<span class="tag">${esc(x.t.stage)}</span>` : '', x.r.offSchedule ? '<span class="tag warn">插件</span>' : '', x.r.backfill ? '<span class="tag">補填</span>' : '', (Array.isArray(x.r.changeReqs) && x.r.changeReqs.some(c => c.st === 'pending') ? '<span class="tag warn">待確認變更</span>' : '') + (countChanges(x.r) ? `<span class="tag">變更 ${countChanges(x.r)}</span>` : ''), x.r.rating ? `<span class="tag">★ ${num(x.r.rating)}</span>` : ''].join(' ');
       const sel = x.status === 'Withdrawn' ? statusPill('Withdrawn')
         : `<select data-act="quick-status" data-id="${esc(x.id)}" aria-label="狀態">${OWNER_STATUSES.map(s => `<option value="${s}" ${s === x.status ? 'selected' : ''}>${STATUS[s].zh}</option>`).join('')}</select>`;
       return `<div class="row${pjCls(list, i, pc)}" role="button" tabindex="0" data-act="open" data-id="${esc(x.id)}">
-        <span class="r-no mono">${isUnread(x) ? '<span class="udot" title="新需求，還沒點開" aria-label="新需求，還沒點開"></span>' : ''}${esc(x.r.no || x.id)}</span>
+        <span class="r-no mono">${udotHTML(x)}${esc(x.r.no || x.id)}</span>
         <span class="r-main"><span class="r-title">${esc(x.r.title)} ${flags}</span><span class="r-meta">${rowMeta(x.r)}</span></span>
         <span class="r-due"><span>${esc(showD(x.r.dueDate || x.t.deliveredDate))}</span><small class="${di.cls}">${esc(di.txt)}</small></span>
         <span class="r-urg">${urgPill(x.r.urgency)}</span>
-        <span class="r-st">${sel}</span></div>`; }).join('');
+        <span class="r-st">${sel}</span></div>`; }).join('') + histMoreHTML(S.desk.status, S.desk.q);
 }
 async function writeTrack(id, patch){
   if (writeBlocked()) return false;
   const prev = S.track.get(id) || {};
   const doc = {...prev, ...patch, updatedAt:new Date().toISOString()};
+  const r0 = S.requests.get(id); const closing = !!r0 && isActive(statusOf(r0, prev)) && !isActive(statusOf(r0, doc));
   S.track.set(id, doc);
+  doc.until = closing ? keepUntil() : untilFor(id);
   try { await enqueue('track/' + id, () => S.db.doc('track/' + id).set(doc)); return true; }
   catch(e){ handleWriteError(e); return false; }
 }
 function snapshotOf(r){
   const keys = ['projectNo','projectTitle','seq','appended','no','title','proposal','company','category','channels','qty','planner','briefDate','dueDate','launchDate','createdAt','urgency','leadDays','offSchedule','backfill','rating','edits'];
-  const o = {}; for (const k of keys) o[k] = r[k] ?? null; return o;
+  const o = {}; for (const k of keys) o[k] = r[k] ?? null;
+  if (Array.isArray(r.changeLog)){ o.chg = r.changeLog.filter(e => e && e.count).length; o.origDue = origDue(r) || null; }
+  return o;
 }
 async function writeKpi(id, patch){
   if (writeBlocked()) return false;
@@ -1841,6 +1904,7 @@ async function writeKpi(id, patch){
   const r = S.requests.get(id) || prev.snapshot; if (!r) return false;
   const doc = {difficulty:'normal', revisions:0, points:null, delayCause:'', hours:null, include:true, note:'', ...prev, ...patch, snapshot:snapshotOf(r), updatedAt:new Date().toISOString()};
   S.kpi.set(id, doc);
+  doc.until = untilFor(id);
   try { await enqueue('kpi/' + id, () => S.db.doc('kpi/' + id).set(doc)); return true; }
   catch(e){ handleWriteError(e); return false; }
 }
@@ -1861,14 +1925,349 @@ async function quickStatus(id, st){
   else renderCurrent();
 }
 
-/* 未讀紅點：企劃新送、你還沒點開過的需求單（只記在你自己的私人資料區） */
-function isUnread(x){ return !!(S.isOwner && S.seen && !S.demo && x && !x.manual && x.r.createdAt && x.r.createdAt > (S.seen.since || '') && !(S.seen.ids || {})[x.id] && isActive(x.status)); }
-function markSeen(id){
-  const x = findRow(id); if (!isUnread(x) || !S.db) return;
-  S.seen = {...S.seen, ids:{...(S.seen.ids || {}), [id]:new Date().toISOString()}};
+/* ---------------- 只讀近期資料 ----------------
+   每份文件帶 until（YYYY-MM-DD）：未結案＝9999-12-31，結案＝結案日＋90 天。
+   一般畫面只讀 until ≥ 今天的文件；KPI、較早的週報、看板「載入更早的紀錄」需要時才補讀。
+   同一張需求的 requests / track / kpi / load / busy 一律寫同一個 until，讀取範圍才會一致。 */
+const FAR = '9999-12-31';
+const KEEP_DAYS = 90;
+const keepUntil = from => fmtD(addDays(from || today0(), KEEP_DAYS));
+function statusFor(id){
+  const r = S.requests.get(id), k = S.kpi.get(id);
+  if (r) return statusOf(r, S.track.get(id));
+  if (k) return statusOf(k.snapshot || {}, k.manual ? {status:k.status} : S.track.get(id));
+  return null;
+}
+function closeDay(id, st){
+  const r = S.requests.get(id) || {}, t = S.track.get(id) || {}, k = S.kpi.get(id) || {};
+  const iso = v => parseD(String(v || '').slice(0, 10));
+  let d = null;
+  if (st === 'Withdrawn') d = iso(r.withdrawnAt);
+  else if (st === 'Done') d = iso(k.manual ? k.deliveredDate : t.deliveredDate);
+  return d || iso(k.manual ? k.updatedAt : t.updatedAt) || iso(r.dueDate || (k.snapshot || {}).dueDate) || today0();
+}
+// 這張需求應有的 until；已結案時沿用已寫入的值（est：沒有值時依結案日推算，用於整理舊資料）
+function untilFor(id, est){
+  const st = statusFor(id);
+  if (st && isActive(st)) return FAR;
+  const have = WCOLS.map(c => (S[c].get(id) || {}).until).filter(u => u && u !== FAR).sort();
+  if (have.length) return have[have.length - 1];
+  if (!st || !est) return keepUntil();
+  return keepUntil(closeDay(id, st));
+}
+function memPatch(c, id, d){ for (const m of [S.live[c], S.hist[c]]) if (m.has(id)) m.set(id, {...m.get(id), ...d}); remerge(c); }
+// 多筆寫入：能一次送出就一次送出，失敗再逐筆補寫；回傳失敗筆數
+async function writeMany(ops){
+  if (!ops.length) return 0;
+  if (S.db.batchWrite){ try { await S.db.batchWrite(ops); return 0; } catch(e){ console.warn('batch write failed, retrying one by one', e); } }
+  let fail = 0;
+  for (const [p, d, kind] of ops){
+    try { await enqueue(p, () => kind === 'delete' ? S.db.doc(p).delete() : kind === 'update' ? S.db.doc(p).update(d) : S.db.doc(p).set(d)); }
+    catch(e){ fail++; }
+  }
+  return fail;
+}
+// 狀態改變後，把同一張需求的其他文件對齊成同一個 until（結案時先改需求單）
+function syncUntil(id){
+  if (!S.isOwner || !S.db || S.demo) return;
+  const want = untilFor(id);
+  const ops = WCOLS.filter(c => { const d = S[c].get(id); return d && d.until !== want; }).map(c => [c + '/' + id, {until:want}, 'update']);
+  if (!ops.length) return;
+  ops.forEach(([p, d]) => memPatch(p.split('/')[0], id, d));
+  writeMany(ops).catch(e => console.warn('until sync', e));
+}
+// 寫入時順便更新記憶中的較早資料（hist），避免畫面停在舊值
+function histDb(db){
+  const touch = (p, fn) => { const [c, id] = String(p).split('/'); if (!id || !S.live[c]) return; fn(c, id); remerge(c); };
+  const ref = (p, r) => ({
+    id:r.id, path:r.path,
+    get:() => r.get(), onSnapshot:(n, e) => r.onSnapshot(n, e), collection:x => r.collection(x), acquire:o => r.acquire(o),
+    set:d => { touch(p, (c, id) => { const old = S.hist[c].has(id) || (!S.live[c].has(id) && S.win && d && d.until && d.until < S.winDay); (old ? S.hist[c] : S.live[c]).set(id, d); }); return r.set(d); },
+    update:d => { touch(p, (c, id) => { for (const m of [S.live[c], S.hist[c]]) if (m.has(id)) m.set(id, {...m.get(id), ...d}); }); return r.update(d); },
+    delete:() => { touch(p, (c, id) => { S.live[c].delete(id); S.hist[c].delete(id); }); return r.delete(); },
+  });
+  return {
+    doc:p => ref(p, db.doc(p)), collection:p => db.collection(p),
+    nextCounter:db.nextCounter ? (a, b) => db.nextCounter(a, b) : undefined,
+    batchSet:db.batchSet ? e => db.batchSet(e) : undefined,
+    batchWrite:db.batchWrite ? o => db.batchWrite(o) : undefined,
+    billedReads:!!db.billedReads,
+  };
+}
+async function setRecent(rc){
+  const doc = {...(S.settingsRaw || {}), recent:rc};
+  S.settingsRaw = doc; S.settings = {...S.settings, recent:rc};
+  await enqueue('settings/main', () => S.db.doc('settings/main').set(doc));
+}
+// 第一次：讀全部資料，幫每份文件補上 until，完成後所有人改成只讀近期資料
+async function migrateUntil(){
+  const ids = new Set(); for (const c of WCOLS) for (const id of S[c].keys()) ids.add(id);
+  const ops = [];
+  for (const id of ids){ const want = untilFor(id, true); for (const c of WCOLS){ const d = S[c].get(id); if (d && d.until !== want) ops.push([c + '/' + id, {until:want}, 'update']); } }
+  ops.forEach(([p, d]) => { const [c, id] = p.split('/'); memPatch(c, id, d); });
+  const fail = await writeMany(ops);
+  if (fail){ console.warn('until migration incomplete', fail); return; }
+  const now = new Date().toISOString();
+  await setRecent({v:1, at:now, checked:now});
+}
+// 之後每次開啟：補齊舊版頁面送出、沒有 until 的需求單
+async function repairUntil(){
+  const rc = S.settings.recent || {};
+  const since = new Date(Date.parse(rc.checked || rc.at || 0) - 2 * 864e5).toISOString();
+  const snap = await S.db.collection('requests').where('createdAt', '>=', since).get();
+  const ops = [];
+  for (const d of snap.docs){ const r = d.data(); if (!r.until) ops.push(['requests/' + d.id, {until:r.withdrawn ? keepUntil(parseD(String(r.withdrawnAt || '').slice(0, 10))) : FAR}, 'update']); }
+  const fail = await writeMany(ops);
+  if (!fail && Date.now() - Date.parse(rc.checked || 0) > 6 * 3600e3) await setRecent({...rc, checked:new Date().toISOString()});
+}
+// 讀取範圍內的文件互相對齊；主要文件不在範圍內時查一次（每次最多 40 筆）
+async function reconcileUntil(){
+  const ids = new Set(); for (const c of WCOLS) for (const id of S.live[c].keys()) ids.add(id);
+  const ops = []; let looked = 0;
+  const align = (id, want) => { for (const c of WCOLS){ const d = S.live[c].get(id); if (d && d.until !== want) ops.push([c + '/' + id, {until:want}, 'update']); } };
+  for (const id of ids){
+    const k = S.kpi.get(id);
+    if (S.requests.has(id) || (k && k.manual)){ align(id, untilFor(id, true)); continue; }
+    if (looked >= 40) continue; looked++;
+    let want = null;
+    const rs = await S.db.doc('requests/' + id).get();
+    if (rs.exists){
+      const r = rs.data(); want = r.until || (isActive(statusOf(r, S.track.get(id))) ? FAR : keepUntil());
+      if (!r.until) ops.push(['requests/' + id, {until:want}, 'update']);
+    } else {
+      const ks = k ? null : await S.db.doc('kpi/' + id).get(); const kd = k || (ks && ks.exists ? ks.data() : null);
+      if (kd && kd.manual){ want = kd.until || (isActive(statusOf(kd.snapshot || {}, {status:kd.status})) ? FAR : keepUntil()); if (!kd.until) ops.push(['kpi/' + id, {until:want}, 'update']); }
+    }
+    if (want) align(id, want);
+    // 找不到主要文件的殘留紀錄：90 天後自然不再讀取
+    else for (const c of WCOLS){ const d = S.live[c].get(id); if (d && (!d.until || d.until === FAR)) ops.push([c + '/' + id, {until:keepUntil()}, 'update']); }
+  }
+  ops.forEach(([p, d]) => { const [c, id] = p.split('/'); memPatch(c, id, d); });
+  await writeMany(ops);
+}
+// 只在設計本人的頁面、讀到伺服器確認過的資料後執行一次
+let _maint = 'idle';
+function scheduleMaint(){
+  if (_maint !== 'idle' || !S.isOwner || S.demo || S.readOnly || !S.db || !S.db.billedReads) return;
+  if (!['requests','track','kpi','load','busy','settings'].every(c => S.fresh[c])) return;
+  _maint = 'wait';
+  setTimeout(async () => {
+    _maint = 'run';
+    try {
+      if (!S.win){ if (!(S.settings.recent && S.settings.recent.v === 1)) await migrateUntil(); }
+      else { await repairUntil(); await reconcileUntil(); }
+    } catch(e){ console.warn('maintenance', e); }
+    _maint = 'done';
+  }, 2500);
+}
+// 較早的資料：lo＝需要的最早 until（'' 代表全部）
+const histHas = lo => !S.win || S.demo || !S.db || (lo && lo >= S.winDay) || S.histLo === '' || (S.histLo !== null && !!lo && lo >= S.histLo);
+function ensureHist(lo){
+  if (histHas(lo)) return Promise.resolve(true);
+  if (S._histP) return S._histP.then(() => ensureHist(lo));
+  const hi = S.histLo || S.winDay;
+  const cols = ['requests','track','busy', ...(S.isOwner ? ['kpi','load'] : [])];
+  S._histP = (async () => {
+    try {
+      const snaps = await Promise.all(cols.map(c => { let q = S.db.collection(c).where('until', '<', hi); if (lo) q = q.where('until', '>=', lo); return q.get(); }));
+      cols.forEach((c, i) => { for (const d of snaps[i].docs) if (!S.live[c].has(d.id)) S.hist[c].set(d.id, d.data()); remerge(c); });
+      S.histLo = lo || '';
+      return true;
+    } catch(e){ console.warn('history', e); return false; }
+    finally { S._histP = null; }
+  })();
+  return S._histP;
+}
+function loadHist(lo){
+  if (S._histP || histHas(lo)) return;
+  ensureHist(lo).then(ok => { S.histFail = !ok; if (!ok) toast('讀取較早的資料失敗，請稍後再試'); renderCurrent(); if (S.drawerId && !S.drawerDirty) renderDrawer(); });
+}
+function histMoreHTML(st, q){
+  if (!S.win || S.demo || S.histLo === '' || !(st === 'Done' || st === 'closed' || st === 'all' || q)) return '';
+  return `<div class="histmore"><span>目前只列出未結案，以及 ${KEEP_DAYS} 天內結案的需求。</span><button type="button" class="btn sm" data-act="hist-all" ${S._histP ? 'disabled' : ''}>${S._histP ? '讀取中…' : '載入更早的紀錄'}</button></div>`;
+}
+// 追加製作物的序號下限：較早的分項可能不在讀取範圍，直接查同專案的需求單
+async function projSeqFloorAll(pno){
+  let m = projSeqFloor(pno);
+  if (S.win && S.db){
+    try {
+      const [a, b] = await Promise.all([S.db.collection('requests').where('projectNo', '==', pno).get(), S.db.collection('requests').where('no', '==', pno).get()]);
+      for (const d of [...a.docs, ...b.docs]) m = Math.max(m, seqOf(d.data()));
+    } catch(e){ console.warn('project seq', e); }
+  }
+  return m;
+}
+
+/* ---------------- 修改紀錄、提出變更 ---------------- */
+// 需求變更次數的新算法從這天起生效：只算設計套用的企劃變更，以及設計以「企劃要求」為原因的修改
+const CHANGE_DEF_FROM = '2026-12-08';
+const CL_FIELDS = [['title','名稱'],['channels','版位'],['specs','製作物與規格'],['briefDate','資料提供日'],['dueDate','完稿日'],['launchDate','上線／活動日'],['filePaths','檔案路徑'],['refLinks','參考連結'],['notes','備註']];
+const CL_NAME = Object.fromEntries(CL_FIELDS);
+const SCOPE_KEYS = ['channels','specs'];
+const DATE_KEYS = ['briefDate','dueDate','launchDate'];
+const EDIT_REASONS = [['typo','填寫錯誤'],['planner','企劃要求'],['data','資料延遲'],['other','其他']];
+const REASON_ZH = Object.fromEntries(EDIT_REASONS);
+const clip = (v, n) => { v = String(v ?? ''); return v.length > n ? v.slice(0, n) + '…' : v; };
+const clStore = (k, v) => clip(Array.isArray(v) ? v.filter(Boolean).join('\n') : (v ?? ''), 300);
+const clShow = (k, v) => { v = String(v ?? ''); if (DATE_KEYS.includes(k)) return v ? showD(v) : ''; return (k === 'channels' || k === 'filePaths' || k === 'refLinks') ? v.split('\n').join('、') : v; };
+function diffReq(r, upd){
+  const f = {};
+  for (const [k] of CL_FIELDS){
+    if (!(k in upd)) continue;
+    // 規格用同一套格式重新產生再比較，避免舊資料的文字格式不同被誤判成變更
+    const before = k === 'filePaths' ? asList(r.filePaths, r.filePath) : k === 'refLinks' ? asList(r.refLinks, r.refLink)
+      : k === 'specs' && Array.isArray(r.items) ? specsText(cleanItems(r.items), r.specsNote || '', isPhysical(r.category, upd.channels || r.channels)) : r[k];
+    const a = clStore(k, before), b = clStore(k, upd[k]);
+    if (a.trim() !== b.trim()) f[k] = [a, b];
+  }
+  return f;
+}
+const pushLog = (r, e) => [...(Array.isArray(r.changeLog) ? r.changeLog : []), e].slice(-30);
+const countChanges = r => num(r && r.edits) + (r && Array.isArray(r.changeLog) ? r.changeLog.filter(e => e && e.count).length : num(r && r.chg));
+function origDue(r){ for (const e of (r && r.changeLog) || []) if (e && e.f && e.f.dueDate) return e.f.dueDate[0] || ''; return ''; }
+// 規格（製作物、版位）最近一次變動的時間：用來提醒重新確認工時
+function scopeChangedAt(r){ let t = ''; for (const e of (r && r.changeLog) || []) if (e && e.f && SCOPE_KEYS.some(k => k in e.f) && e.at > t) t = e.at; return t; }
+function dateUrgPatch(r, brief, due){
+  const li = leadInfo(brief, due); const o = {urgency:li ? li.urg : null, leadDays:li && li.n >= 0 ? li.n : null, backfill:!!(li && li.backfill)};
+  if (li && li.urg === 'super' && r.urgency !== 'super') o.approved = false;
+  return o;
+}
+function changeLogHTML(r){
+  const L = Array.isArray(r.changeLog) ? r.changeLog : []; if (!L.length) return '';
+  const who = e => e.by === 'owner' ? '設計' : '企劃';
+  const item = e => `<li><span class="cl-h">${esc(showDT(e.at))} · ${who(e)}${e.kind === 'req' ? ' · 套用企劃提出的變更' : ''}${e.reason && e.kind !== 'req' ? ' · ' + esc(REASON_ZH[e.reason] || '') : ''}${S.isOwner && e.count ? ' · 計入需求變更' : ''}</span>${e.note ? `<span class="cl-f">「${esc(e.note)}」</span>` : ''}${Object.entries(e.f || {}).map(([k, v]) => `<span class="cl-f"><b>${esc(CL_NAME[k] || k)}</b>：${esc(clShow(k, v[0])) || '（空白）'} → ${esc(clShow(k, v[1])) || '（空白）'}</span>`).join('')}</li>`;
+  return `<section class="dw-sec"><h4>修改紀錄 <span class="muted" style="font-size:12px;font-weight:500">${L.length} 筆</span></h4><ul class="plain chlog">${[...L].reverse().map(item).join('')}</ul></section>`;
+}
+const CR_ST = {pending:['待設計確認','tag warn'], accepted:['已套用','tag'], rejected:['設計未套用','tag']};
+function creqItemHTML(c, owner){
+  const st = CR_ST[c.st] || CR_ST.pending;
+  return `<div class="creq-i"><span class="muted">${esc(showDT(c.at))} 提出${c.due ? ` · 希望完稿日改為 ${esc(showD(c.due))}` : ''} <span class="${st[1]}">${st[0]}</span></span><p>${esc(c.text)}</p>
+    ${owner && c.st === 'pending' ? `<div class="dw-actions"><button type="button" class="btn primary sm" data-act="creq-ok" data-cid="${esc(c.id)}">套用</button><button type="button" class="btn sm" data-act="creq-no" data-cid="${esc(c.id)}">不套用</button><span class="hint">套用後計入需求變更 1 次${c.due ? '，並更新完稿日' : ''}；接著可以修改需求內容。</span></div>` : ''}</div>`;
+}
+function creqOwnerHTML(x){
+  const L = Array.isArray(x.r.changeReqs) ? x.r.changeReqs : []; if (!L.length) return '';
+  const pend = L.filter(c => c.st === 'pending');
+  return `<section class="creq"><h4>${pend.length ? `企劃提出 ${pend.length} 項變更，等你確認` : '企劃提出的變更'}</h4>${[...L].reverse().map(c => creqItemHTML(c, true)).join('')}</section>`;
+}
+function creqViewerHTML(x, canAsk){
+  const L = Array.isArray(x.r.changeReqs) ? x.r.changeReqs : [];
+  const form = canAsk && S.creqOpen === x.id ? `<form id="creq-form" class="creq" novalidate>
+      <h4>提出變更</h4>
+      <div class="field"><label class="req" for="cr-text">要改什麼</label><textarea id="cr-text" rows="3" placeholder="例：IG 貼文尺寸改為 1080×1080，文案改用新版（檔案已放在同一個資料夾）"></textarea></div>
+      <div class="field"><label for="cr-due">新的完稿日（選填）</label><input type="date" id="cr-due"><span class="hint">不用改日期就留空。</span></div>
+      <span class="err js-crerr" hidden></span>
+      <div class="dw-actions"><button type="submit" class="btn primary">送出變更</button><button type="button" class="btn" data-act="creq-cancel">取消</button></div>
+      <p class="hint">設計確認後才會套用。要加做新的製作物，請用「追加製作物」另開需求單。</p></form>` : '';
+  if (!L.length) return form;
+  return `<section class="dw-sec"><h4>提出的變更</h4><div class="creq">${[...L].reverse().map(c => creqItemHTML(c, false)).join('')}</div></section>${form}`;
+}
+async function saveChangeReq(ev){
+  ev.preventDefault();
+  const x = findRow(S.drawerId); if (!x) return;
+  const fail = m => { const e = $('.js-crerr'); e.hidden = false; e.textContent = m; };
+  const text = ($('#cr-text')?.value || '').trim(); const due = ($('#cr-due')?.value || '').trim();
+  if (!text) return fail('請寫下要改什麼');
+  if (due && !parseD(due)) return fail('日期格式不正確');
+  if (!isActive(x.status)) return fail('這張需求已結案，無法提出變更');
+  if (writeBlocked()) return;
+  const now = new Date().toISOString();
+  const c = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at:now, text:clip(text, 600), due:due || '', st:'pending'};
+  const list = [...(Array.isArray(x.r.changeReqs) ? x.r.changeReqs : []), c].slice(-20);
+  try {
+    await enqueue('requests/' + x.id, () => S.db.doc('requests/' + x.id).update({changeReqs:list, changedAt:now, updatedAt:now}));
+    S.creqOpen = null; S.drawerDirty = false; toast('已送出變更，設計確認後會更新需求內容'); renderDrawer();
+  } catch(e){ handleWriteError(e); }
+}
+async function answerChangeReq(cid, ok){
+  const x = findRow(S.drawerId); if (!x || x.manual || x.gone || writeBlocked()) return;
+  const r = x.r; const list = (Array.isArray(r.changeReqs) ? r.changeReqs : []).map(c => ({...c}));
+  const c = list.find(o => o.id === cid); if (!c || c.st !== 'pending') return;
+  const now = new Date().toISOString(); c.st = ok ? 'accepted' : 'rejected'; c.doneAt = now;
+  const upd = {changeReqs:list, updatedAt:now};
+  if (ok){
+    const f = {};
+    if (c.due && c.due !== r.dueDate){ f.dueDate = [r.dueDate || '', c.due]; upd.dueDate = c.due; Object.assign(upd, dateUrgPatch(r, r.briefDate, c.due)); }
+    upd.changeLog = pushLog(r, {at:now, by:'owner', kind:'req', note:clip(c.text, 200), f, count:true});
+  }
+  try {
+    await enqueue('requests/' + x.id, () => S.db.doc('requests/' + x.id).update(upd));
+    if (ok){ S.editFromReq = cid; S.drawerMode = 'edit'; S.drawerDirty = true; toast('已套用，計入需求變更 1 次。需要時可接著修改需求內容'); }
+    else toast('已標記為不套用');
+    renderDrawer();
+  } catch(e){ handleWriteError(e); }
+}
+
+/* ---------------- 通知與未讀紅點（只記在你自己的私人資料區） ---------------- */
+const BELL_DAYS = 14;
+// 企劃端發生的事：新需求、修改、提出變更、撤回、評分
+function reqEvents(id, r){
+  if (!r || S.demo) return [];
+  const ev = [];
+  if (r.createdAt && !(S.uid && r.createdBy === S.uid)) ev.push({k:'new', at:r.createdAt});
+  for (const e of (Array.isArray(r.changeLog) ? r.changeLog : [])) if (e && e.by === 'planner' && e.at) ev.push({k:'edit', at:e.at, f:Object.keys(e.f || {})});
+  for (const c of (Array.isArray(r.changeReqs) ? r.changeReqs : [])) if (c && c.at) ev.push({k:'req', at:c.at, text:c.text, st:c.st});
+  if (r.withdrawn && r.withdrawnAt) ev.push({k:'wd', at:r.withdrawnAt});
+  if (num(r.rating) && r.ratedAt) ev.push({k:'rate', at:r.ratedAt, n:num(r.rating)});
+  return ev;
+}
+function seenAt(id){ const s = S.seen || {}; return [s.since || '', s.bellAll || '', (s.ids || {})[id] || ''].reduce((a, b) => a > b ? a : b, ''); }
+const unreadEv = (id, r) => { const t = seenAt(id); return reqEvents(id, r).filter(e => e.at > t); };
+const DOT_TITLE = {new:'新需求，還沒點開', edit:'企劃修改了需求', req:'企劃提出變更，等你確認'};
+function unreadKind(x){
+  if (!(S.isOwner && S.seen && !S.demo && x && !x.manual && !x.gone && !x.busy && isActive(x.status))) return '';
+  const ev = unreadEv(x.id, x.r).filter(e => DOT_TITLE[e.k]); if (!ev.length) return '';
+  return ev.some(e => e.k === 'req') ? 'req' : ev.some(e => e.k === 'edit') ? 'edit' : 'new';
+}
+const isUnread = x => !!unreadKind(x);
+const udotHTML = x => { const k = unreadKind(x); return k ? `<span class="udot" title="${DOT_TITLE[k]}" aria-label="${DOT_TITLE[k]}"></span>` : ''; };
+function writeSeen(patch){
+  const cut = new Date(Date.now() - 120 * 864e5).toISOString();
+  const ids = Object.fromEntries(Object.entries({...(S.seen.ids || {}), ...(patch.ids || {})}).filter(([, v]) => v >= cut));
+  S.seen = {...S.seen, ...patch, ids};
   const doc = S.seen; enqueue('kpiconf/seen', () => S.db.doc('kpiconf/seen').set(doc)).catch(() => {});
+}
+function markSeen(id){
+  if (!S.isOwner || !S.seen || S.demo || !S.db) return;
+  const r = data().requests.get(id); if (!r || !unreadEv(id, r).length) return;
+  writeSeen({ids:{[id]:new Date().toISOString()}});
   if (S.view === 'desk') renderDesk(); renderNav();
 }
+const EV_TXT = {new:'新需求', edit:'企劃修改', req:'提出變更', wd:'撤回需求', rate:'交件評分'};
+function bellEvents(){
+  if (!S.isOwner || !S.seen || S.demo) return [];
+  const cut = new Date(Date.now() - BELL_DAYS * 864e5).toISOString(); const out = [];
+  for (const [id, r] of data().requests){
+    const t = seenAt(id);
+    for (const e of reqEvents(id, r)) if (e.at >= cut && e.at > (S.seen.since || '')) out.push({...e, id, r, un:e.at > t});
+  }
+  return out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
+}
+function agoText(iso){
+  const ms = Date.now() - new Date(iso).getTime(); const m = Math.floor(ms / 6e4);
+  if (m < 1) return '剛剛'; if (m < 60) return `${m} 分鐘前`; const h = Math.floor(m / 60); if (h < 24) return `${h} 小時前`;
+  return showDT(iso);
+}
+function bellItemHTML(e){
+  const r = e.r; const title = esc(r.title || r.no || e.id);
+  const head = e.k === 'rate' ? `交件評分 ${'★'.repeat(e.n)}：${title}` : `${EV_TXT[e.k]}：${title}`;
+  const meta = e.k === 'edit' ? `改了${esc(e.f.map(k => CL_NAME[k] || k).join('、')) || '內容'}`
+    : e.k === 'req' ? `「${esc(clip(e.text, 40))}」${e.st === 'pending' ? ' · 待你確認' : e.st === 'accepted' ? ' · 已套用' : ' · 未套用'}`
+    : esc([r.planner, CAT[r.category]?.zh].filter(Boolean).join(' · '));
+  return `<button type="button" class="bp-i${e.un ? ' un' : ''}" data-act="bell-go" data-id="${esc(e.id)}"><span class="d"></span><span class="bp-t">${head}</span><span class="bp-m"><span class="mono">${esc(r.no || e.id)}</span>${meta ? ' · ' + meta : ''} · ${esc(agoText(e.at))}</span></button>`;
+}
+function renderBell(){
+  const w = $('#bellw'); if (!w) return;
+  w.hidden = !S.isOwner;
+  if (!S.isOwner){ S.bellOpen = false; return; }
+  const ev = bellEvents(); const n = ev.filter(e => e.un).length;
+  const b = $('#bell'); const bn = $('.bn', b);
+  bn.hidden = !n; bn.textContent = n > 9 ? '9+' : String(n);
+  b.setAttribute('aria-label', n ? `通知，${n} 則未讀` : '通知'); b.setAttribute('aria-expanded', String(!!S.bellOpen));
+  const pop = $('#bellpop'); pop.hidden = !S.bellOpen;
+  if (S.bellOpen) pop.innerHTML = `<div class="bp-h"><b>通知 <span class="muted" style="font-weight:500;font-size:12px">近 ${BELL_DAYS} 天</span></b>${n ? '<button type="button" class="linkbtn" data-act="bell-all">全部標為已讀</button>' : ''}</div>`
+    + (ev.length ? ev.map(bellItemHTML).join('') : `<div class="bp-e">${S.demo ? '範例模式沒有通知' : '近兩週沒有新的通知'}</div>`);
+}
+function toggleBell(open){ S.bellOpen = open == null ? !S.bellOpen : !!open; renderBell(); if (S.bellOpen) $('#bellpop .bp-i, #bellpop .linkbtn')?.focus(); }
 
 /* ---------------- DRAWER ---------------- */
 function openDrawer(id, mode='view'){
@@ -1879,7 +2278,7 @@ function openDrawer(id, mode='view'){
   setTimeout(() => $('#drawer .x')?.focus(), 0);
 }
 function closeDrawer(){
-  S.drawerId = null; S.drawerDirty = false; S.loadEdit = false; if (S.drawerMode === 'triage'){ S.triage = null; S.drawerMode = 'view'; renderCurrent(); }
+  S.drawerId = null; S.drawerDirty = false; S.loadEdit = false; S.creqOpen = null; S.editFromReq = null; if (S.drawerMode === 'edit') S.drawerMode = 'view'; if (S.drawerMode === 'triage'){ S.triage = null; S.drawerMode = 'view'; renderCurrent(); }
   $('#scrim').hidden = true; $('#drawer').hidden = true; document.body.style.overflow = '';
 }
 function findRow(id){ return allRows(true).find(x => x.id === id) || null; }
@@ -1895,9 +2294,9 @@ function detailHTML(x){
     <dt>版位</dt><dd>${esc((r.channels || []).join('、')) || '—'}</dd>
     <dt>等級</dt><dd>${urgPill(r.urgency)} <span class="mono muted">${li}</span> ${r.offSchedule ? '<span class="tag warn">插件</span>' : ''} ${r.backfill ? '<span class="tag">補填單</span>' : ''} ${r.urgency === 'super' && r.approved ? `<span class="tag">已取得同意</span>` : ''}</dd>
     <dt>資料提供日</dt><dd>${esc(showD(r.briefDate))}</dd>
-    <dt>完稿日</dt><dd>${esc(showD(r.dueDate))}</dd>
+    <dt>完稿日</dt><dd>${esc(showD(r.dueDate))}${origDue(r) && origDue(r) !== r.dueDate ? `　<span class="muted">原訂 ${esc(showD(origDue(r)))}</span>` : ''}</dd>
     ${r.launchDate ? `<dt>上線／活動日</dt><dd>${esc(showD(r.launchDate))}</dd>` : ''}
-    <dt>送單時間</dt><dd>${esc(showDT(r.createdAt))}${r.edits ? `　<span class="muted">送出後修改 ${num(r.edits)} 次</span>` : ''}</dd>
+    <dt>送單時間</dt><dd>${esc(showDT(r.createdAt))}${countChanges(r) ? `　<span class="muted">需求變更 ${countChanges(r)} 次</span>` : ''}</dd>
     <dt>設計需求明細</dt><dd>${itemsViewHTML(r)}</dd>
     ${asList(r.filePaths, r.filePath).length ? `<dt>檔案路徑</dt><dd>${linkListHTML(asList(r.filePaths, r.filePath))}</dd>` : ''}
     ${asList(r.refLinks, r.refLink).length ? `<dt>參考連結</dt><dd>${linkListHTML(asList(r.refLinks, r.refLink))}</dd>` : ''}
@@ -1924,15 +2323,18 @@ function renderDrawer(){
   if (!x){ dw.innerHTML = `<div class="dw-head"><h3 id="dw-title">找不到這張需求</h3><button class="btn sm x" data-act="close">關閉</button></div><div class="dw-body"><p class="muted">它可能已被刪除。</p></div>`; return; }
   const head = `<div class="dw-head"><div style="display:grid;gap:4px;min-width:0"><span class="mono muted" style="font-size:12px">${esc(x.r.no || x.id)}</span><h3 id="dw-title">${esc(x.r.title)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${statusPill(x.status)} ${urgPill(x.r.urgency)}</div></div><button class="btn sm x" data-act="close">關閉</button></div>`;
   let body;
-  if (S.isOwner) body = (x.manual ? manualForm(x) : ownerDrawer(x)).replace('<!--LOADCARD-->', `<section class="dw-sec" id="load-card">${loadCardHTML(x)}</section>`);
+  const ownEdit = S.isOwner && S.drawerMode === 'edit' && !x.manual && !x.gone;
+  if (ownEdit) body = editDrawer(x);
+  else if (S.isOwner) body = (x.manual ? manualForm(x) : ownerDrawer(x)).replace('<!--LOADCARD-->', `<section class="dw-sec" id="load-card">${loadCardHTML(x)}</section>`);
   else if (S.drawerMode === 'edit') body = editDrawer(x);
   else body = viewerDrawer(x);
   dw.innerHTML = head + `<div class="dw-body">${body}</div>`;
-  if (S.isOwner) drawerSync(); else refreshUnits();
+  if (S.isOwner && !ownEdit) drawerSync(); else refreshUnits();
 }
 function viewerDrawer(x){
   const mine = S.uid && x.r.createdBy === S.uid;
   const canEditReq = mine && isActive(x.status) && !S.readOnly && S.canWrite !== false;
+  const started = canEditReq && x.status !== 'Open';
   let rate = '';
   if (mine && x.status === 'Done'){
     const cur = num(x.r.rating, 0);
@@ -1942,16 +2344,32 @@ function viewerDrawer(x){
       <textarea id="rate-note" rows="2" placeholder="想對設計說的話（選填）">${esc(x.r.ratingNote || '')}</textarea>
       <div><button class="btn primary sm" data-act="rate-save">${cur ? '更新評分' : '送出評分'}</button> <span class="hint">${cur ? `目前 ${cur} 分` : '尚未評分'}</span></div></section>`;
   }
+  const notMine = !mine && isActive(x.status) && !x.busy && !S.isManager && !S.readOnly && S.canWrite !== false;
   return `<section class="dw-sec"><h4>製作進度</h4>${progressHTML(x)}</section>
     <section class="dw-sec"><h4>需求內容</h4>${detailHTML(x)}</section>
+    ${mine ? creqViewerHTML(x, started) : ''}
     ${projectHTML(x)}
     ${rate}
-    ${canEditReq ? `<div class="dw-actions"><button class="btn" data-act="edit-req">修改需求</button>${x.status === 'Open' ? `<button class="btn danger ${S.armedDelete ? 'armed' : ''}" data-act="withdraw">${S.armedDelete ? '確定撤回？再按一次' : '撤回需求'}</button>` : ''}</div>
-      <p class="hint">設計開始製作後的修改會記錄為「需求變更」。</p>` : ''}`;
+    ${canEditReq && S.creqOpen !== x.id ? `<div class="dw-actions"><button class="btn" data-act="edit-req">${started ? '補充檔案或備註' : '修改需求'}</button>${started ? '<button class="btn" data-act="creq-open">提出變更</button>' : ''}${x.status === 'Open' ? `<button class="btn danger ${S.armedDelete ? 'armed' : ''}" data-act="withdraw">${S.armedDelete ? '確定撤回？再按一次' : '撤回需求'}</button>` : ''}</div>
+      <p class="hint">${started ? '設計已開始製作，製作內容與日期改為鎖定：要修改請按「提出變更」，設計確認後套用；要加做新的製作物，請用「追加製作物」。檔案路徑、參考連結與備註仍可隨時補充。' : '設計開始製作前都可以直接修改。開始製作後，製作內容與日期會鎖定，改用「提出變更」。'}</p>` : ''}
+    ${notMine ? '<p class="hint">這張需求不是從這個瀏覽器送出的，所以無法在這裡修改。需要修改請聯絡設計窗口。</p>' : ''}
+    ${changeLogHTML(x.r)}`;
 }
+function editMode(x){ return S.isOwner ? 'owner' : (x.status === 'Open' ? 'full' : 'limited'); }
 function editDrawer(x){
-  const r = x.r;
-  return `<form class="dw-sec" id="edit-form" novalidate>
+  const r = x.r; const mode = editMode(x); const fromReq = mode === 'owner' ? (S.editFromReq || '') : '';
+  const tail = `
+    <div class="field"><span class="lbl${mode === 'full' ? ' req' : ''}">檔案路徑</span>${linksEditorHTML('e-paths', asList(r.filePaths, r.filePath), PATH_PH)}</div>
+    <div class="field"><span class="lbl">參考連結</span>${linksEditorHTML('e-links', asList(r.refLinks, r.refLink), LINK_PH)}</div>
+    <div class="field"><label for="e-notes">備註</label><textarea id="e-notes" rows="3">${esc(r.notes)}</textarea></div>
+    ${mode === 'owner' ? (fromReq ? '<div class="notice info"><b>套用企劃提出的變更</b><span>這次修改已在套用時計入需求變更 1 次，不會重複計算。不需要改內容就按取消。</span></div>'
+      : `<div class="field"><label for="e-reason">修改原因</label><select id="e-reason"><option value="">請選擇</option>${EDIT_REASONS.map(([k, v]) => `<option value="${k}">${v}${k === 'planner' ? '（計入需求變更）' : ''}</option>`).join('')}</select><span class="hint">改到日期時必填。只有「企劃要求」會計入需求變更次數；修改紀錄企劃也看得到。</span></div>`) : ''}
+    <span class="err js-eerr" hidden></span>
+    <div class="dw-actions"><button type="submit" class="btn primary">儲存修改</button><button type="button" class="btn" data-act="edit-cancel">取消</button></div>
+  </form>`;
+  if (mode === 'limited') return `<form class="dw-sec" id="edit-form" data-mode="limited" novalidate>
+    <div class="notice info"><b>設計已開始製作</b><span>這裡只能補充檔案路徑、參考連結與備註。要修改製作內容或日期，請按「提出變更」；要加做新的製作物，請用「追加製作物」。</span></div>${tail}`;
+  return `<form class="dw-sec" id="edit-form" data-mode="${mode}" data-req="${esc(fromReq)}" novalidate>
     <div class="field"><label class="req" for="e-title">專案／檔期名稱</label><input type="text" id="e-title" value="${esc(r.title)}"></div>
     <div class="field"><span class="lbl">使用區域／版位</span><div class="chips">${chipsHTML('e', r.channels)}${(r.channels || []).filter(c => !getChannels().includes(c)).map((c, i) => `<label class="chip"><input type="checkbox" id="e-chx-${i}" value="${esc(c)}" checked>${esc(c)}</label>`).join('')}</div></div>
     <div class="field"><span class="lbl req">設計需求明細</span>${itemsEditorHTML('e', r.items)}</div>
@@ -1960,46 +2378,54 @@ function editDrawer(x){
       <div class="field"><label class="req" for="e-brief">資料提供日</label><input type="date" id="e-brief" value="${esc(r.briefDate)}"></div>
       <div class="field"><label class="req" for="e-due">完稿日</label><input type="date" id="e-due" value="${esc(r.dueDate)}"></div>
       <div class="field"><label for="e-launch">上線／活動日</label><input type="date" id="e-launch" value="${esc(r.launchDate)}"></div>
-    </div>
-    <div class="field"><span class="lbl req">檔案路徑</span>${linksEditorHTML('e-paths', asList(r.filePaths, r.filePath), PATH_PH)}</div>
-    <div class="field"><span class="lbl">參考連結</span>${linksEditorHTML('e-links', asList(r.refLinks, r.refLink), LINK_PH)}</div>
-    <div class="field"><label for="e-notes">備註</label><textarea id="e-notes" rows="3">${esc(r.notes)}</textarea></div>
-    <span class="err js-eerr" hidden></span>
-    <div class="dw-actions"><button type="submit" class="btn primary">儲存修改</button><button type="button" class="btn" data-act="edit-cancel">取消</button></div>
-  </form>`;
+    </div>${tail}`;
 }
 async function saveEdit(ev){
   ev.preventDefault();
   const x = findRow(S.drawerId); if (!x) return;
+  const form = $('#edit-form'); const mode = form.dataset.mode || 'full'; const fromReq = form.dataset.req || '';
   const v = id => ($('#' + id)?.value ?? '').trim();
-  const upd = {
-    title:v('e-title'), channels:$$('#edit-form .chips input:checked').map(i => i.value),
-    items:cleanItems(readItems($('#e-items'))), specsNote:v('e-specs-note'),
-    briefDate:v('e-brief'), dueDate:v('e-due'), launchDate:v('e-launch'),
-    ...(() => { const fp = readLinks($('#e-paths')), rl = readLinks($('#e-links')); return {filePaths:fp, refLinks:rl, filePath:fp[0] || '', refLink:rl[0] || ''}; })(),
-    notes:v('e-notes'),
-  };
-  upd.specs = specsText(upd.items, upd.specsNote, isPhysical(x.r.category, upd.channels));
-  upd.qty = itemsTotal(upd.items);
   const errEl = $('.js-eerr');
   const fail = m => { errEl.hidden = false; errEl.textContent = m; };
-  if (!upd.title || !upd.specs) return fail('名稱與需求明細不能空白');
-  { const g = itemGaps(upd.items); markItemGaps($('#e-items'), upd.items); if (g.length) return fail('規格請填完整：' + itemGapMsg(g)); }
-  if (!parseD(upd.briefDate) || !parseD(upd.dueDate)) return fail('請填寫資料提供日與完稿日');
-  if (!upd.filePaths.length) return fail('請至少填一個檔案路徑');
-  if (upd.briefDate !== x.r.briefDate || upd.dueDate !== x.r.dueDate){
-    const li = leadInfo(upd.briefDate, upd.dueDate);
-    upd.urgency = li ? li.urg : null; upd.leadDays = li && li.n >= 0 ? li.n : null; upd.backfill = !!(li && li.backfill);
-    if (li.urg === 'super' && x.r.urgency !== 'super') upd.approved = false;
+  // 送出前再確認一次狀態：填寫時設計可能剛好開始製作
+  if (mode === 'full' && x.status !== 'Open'){ S.drawerMode = 'view'; S.drawerDirty = false; renderDrawer(); toast('設計剛開始製作，製作內容與日期已鎖定；要修改請按「提出變更」'); return; }
+  if (mode !== 'owner' && !isActive(x.status)) return fail('這張需求已結案，無法修改');
+  const links = (() => { const fp = readLinks($('#e-paths')), rl = readLinks($('#e-links')); return {filePaths:fp, refLinks:rl, filePath:fp[0] || '', refLink:rl[0] || ''}; })();
+  let upd;
+  if (mode === 'limited') upd = {...links, notes:v('e-notes')};
+  else {
+    upd = {
+      title:v('e-title'), channels:$$('#edit-form .chips input:checked').map(i => i.value),
+      items:cleanItems(readItems($('#e-items'))), specsNote:v('e-specs-note'),
+      briefDate:v('e-brief'), dueDate:v('e-due'), launchDate:v('e-launch'), ...links, notes:v('e-notes'),
+    };
+    upd.specs = specsText(upd.items, upd.specsNote, isPhysical(x.r.category, upd.channels));
+    upd.qty = itemsTotal(upd.items);
+    if (!upd.title || !upd.specs) return fail('名稱與需求明細不能空白');
+    { const g = itemGaps(upd.items); markItemGaps($('#e-items'), upd.items); if (g.length) return fail('規格請填完整：' + itemGapMsg(g)); }
+    if (!parseD(upd.briefDate) || !parseD(upd.dueDate)) return fail('請填寫資料提供日與完稿日');
+    if (upd.briefDate !== x.r.briefDate || upd.dueDate !== x.r.dueDate) Object.assign(upd, dateUrgPatch(x.r, upd.briefDate, upd.dueDate));
   }
-  if (x.status !== 'Open') upd.edits = num(x.r.edits) + 1;
-  upd.updatedAt = new Date().toISOString();
+  if (mode === 'full' && !upd.filePaths.length) return fail('請至少填一個檔案路徑');
+  const f = diffReq(x.r, upd);
+  if (!Object.keys(f).length){ S.editFromReq = null; S.drawerMode = 'view'; S.drawerDirty = false; toast('內容沒有變動'); renderDrawer(); return; }
+  const now = new Date().toISOString();
+  const entry = {at:now, by:mode === 'owner' ? 'owner' : 'planner', f};
+  if (mode === 'owner'){
+    const reason = fromReq ? 'planner' : v('e-reason');
+    if (!reason && DATE_KEYS.some(k => k in f)) return fail('改到日期時，請選擇修改原因');
+    if (reason) entry.reason = reason;
+    if (fromReq) entry.kind = 'req';
+    entry.count = reason === 'planner' && !fromReq;
+  } else upd.changedAt = now;
+  upd.changeLog = pushLog(x.r, entry);
+  upd.updatedAt = now;
   if (S.demo){ toast('範例模式不會儲存'); return; }
   if (!S.db) return;
   try {
     await enqueue('requests/' + x.id, () => S.db.doc('requests/' + x.id).update(upd));
     toast(upd.urgency === 'super' && x.r.urgency !== 'super' ? `已儲存。新的完稿日屬特急件，請先告知 ${S.settings.approver || '主管'}` : '已儲存修改');
-    S.drawerMode = 'view'; S.drawerDirty = false; renderDrawer();
+    S.editFromReq = null; S.drawerMode = 'view'; S.drawerDirty = false; renderDrawer();
   } catch(e){ handleWriteError(e); }
 }
 const DONE_STAGES = ['完稿','正式站上線'];
@@ -2008,6 +2434,7 @@ function ownerDrawer(x){
   return `
   ${x.gone ? `<div class="notice warn"><b>需求已刪除</b><span>需求單已被刪除，以下是 KPI 紀錄保存的內容。</span></div>` : ''}
   ${r.rating ? `<div class="notice info"><b>企劃評分 ${'★'.repeat(num(r.rating))}</b><span>${esc(r.ratingNote || '')}</span></div>` : ''}
+  ${x.gone ? '' : creqOwnerHTML(x)}
   <form id="own-form" class="dw-sec" novalidate data-prev="${esc(x.status)}">
     <h4>製作進度 <span class="tag">企劃看得到</span></h4>
     <div class="row2">
@@ -2026,7 +2453,8 @@ function ownerDrawer(x){
       <button type="button" class="btn danger ${S.armedDelete ? 'armed' : ''}" data-act="delete">${S.armedDelete ? '確定刪除？再按一次' : '刪除這張需求'}</button></div>
   </form>
   <!--LOADCARD-->
-  <section class="dw-sec"><h4>需求內容</h4>${detailHTML(x)}</section>
+  <section class="dw-sec"><div class="dw-h4row"><h4>需求內容</h4>${x.gone ? '' : '<button type="button" class="btn sm" data-act="owner-edit">修改需求內容</button>'}</div>${detailHTML(x)}</section>
+  ${changeLogHTML(r)}
   ${projectHTML(x)}`;
 }
 function moreHTML(id, list, filled, inner){
@@ -2138,8 +2566,11 @@ function refreshAuto(){
 }
 async function writeManual(id, doc){
   if (writeBlocked()) return false;
+  const prev = S.kpi.get(id); const stOf = k => statusOf(k.snapshot || {}, {status:k.status});
+  const closing = !!prev && isActive(stOf(prev)) && !isActive(stOf(doc));
   const full = {...doc, manual:true, updatedAt:new Date().toISOString()};
   S.kpi.set(id, full);
+  full.until = closing ? keepUntil() : untilFor(id);
   try { await enqueue('kpi/' + id, () => S.db.doc('kpi/' + id).set(full)); await syncBusy(id, full); return true; }
   catch(e){ handleWriteError(e); return false; }
 }
@@ -2151,12 +2582,12 @@ async function syncAllBusy(){
     try { await syncBusy(id, k); n++; if (msg) msg.textContent = `同步中 ${n} / ${list.length}`; }
     catch(e){ handleWriteError(e); break; }
   }
-  for (const id of [...S.busy.keys()]) if (!S.kpi.has(id)) { try { await S.db.doc('busy/' + id).delete(); } catch(_){} }
+  for (const id of [...S.busy.keys()]) if (!S.kpi.has(id)) { try { if (S.win && (await S.db.doc('kpi/' + id).get()).exists) continue; await S.db.doc('busy/' + id).delete(); } catch(_){} }
   if (msg) msg.textContent = `已同步 ${n} 筆`; toast('已同步到進度看板');
 }
 function busyDoc(k){
   const r = k.snapshot || {};
-  return {no:r.no || '', title:r.title || '', dueDate:r.dueDate || '', category:r.category || '', company:r.company || '', status:k.status || 'On going', stage:k.stage || '', deliveredDate:k.deliveredDate || '', updatedAt:new Date().toISOString()};
+  return {no:r.no || '', title:r.title || '', dueDate:r.dueDate || '', category:r.category || '', company:r.company || '', status:k.status || 'On going', stage:k.stage || '', deliveredDate:k.deliveredDate || '', until:k.until || FAR, updatedAt:new Date().toISOString()};
 }
 async function syncBusy(id, k){
   const show = k.manual && !k.hidePublic && k.status !== 'Cancel' && !(k.include === false && (k.snapshot || {}).category === 'internal');
@@ -2327,6 +2758,7 @@ function weeklyRows(){
 function renderWeekly(){
   const sec = $('#v-weekly');
   if (!S.weekFri) S.weekFri = fmtD(nextFriday());
+  { const wf = parseD(S.weekFri); if (wf){ const lo = fmtD(addDays(wf, 56)); if (!histHas(lo)) loadHist(lo); } }
   if (!sec.dataset.built){
     sec.innerHTML = `
       <div class="page-head"><div><h2>週五結算</h2><p class="sub">每週一次，在這一頁做完三件事：回報完成度（同步到量能）、確認本週量能、交出週報。表格欄位對應周報 Excel 的個人頁籤，修改會自動儲存。</p></div>
@@ -2459,13 +2891,27 @@ const estTotal = effTotal;
 function availLabel(h){ if (h < 0.5) return '已滿，不建議再排入工作'; if (h < 4) return '還能再排約半天以內'; if (h < 8) return '還能再排約半天～1 天'; if (h < 16) return '還能再排約 1～2 天'; if (h < 24) return '還能再排約 2～3 天'; return '還能再排 3 天以上'; }
 
 /* 時數預抓：同類別 ≥3 件已確認評估的中位數 → 量能設定的建議工時表 → 預設表 */
-function learnedUnits(rm){
-  const by = {};
+// 學習樣本：目前讀得到的已確認案件＋存在 loadconf.learn 的較早樣本，每類保留最近 30 筆
+const LEARN_MAX = 30;
+function learnSamples(rm){
+  const cur = {};
   for (const [id, L0] of S.load){
     const L = normLoad(L0); if (!isConfirmed(L)) continue;
     const x = rm.get(id); const cat = (x && x.r.category) || L.category; if (!cat) continue;
-    (by[cat] = by[cat] || []).push(effTotal(L) / Math.max(1, num(x ? x.r.qty : 1, 1)));
+    (cur[cat] = cur[cat] || []).push({id, v:Math.round(effTotal(L) / Math.max(1, num(x ? x.r.qty : 1, 1)) * 100) / 100, at:String(L.updatedAt || '').slice(0, 10)});
   }
+  const st = (S.loadconf && S.loadconf.learn) || {}; const out = {};
+  for (const cat of new Set([...Object.keys(cur), ...Object.keys(st)])){
+    const old = (Array.isArray(st[cat]) ? st[cat] : []).filter(o => o && o.id && !S.load.has(o.id));
+    out[cat] = [...(cur[cat] || []), ...old].sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, LEARN_MAX);
+    if (!out[cat].length) delete out[cat];
+  }
+  return out;
+}
+const learnSig = L => Object.keys(L || {}).sort().map(c => c + ':' + (L[c] || []).map(o => o.id + '=' + o.v).sort().join(',')).join('|');
+function learnedUnits(rm){
+  const by = {};
+  for (const [cat, list] of Object.entries(learnSamples(rm))) by[cat] = list.map(o => num(o.v));
   const out = {};
   for (const [cat, arr] of Object.entries(by)){
     if (arr.length < 3) continue;
@@ -2493,9 +2939,12 @@ let _sugBusy = false;
 async function syncSuggestions(){
   if (!S.isOwner || S.demo || !S.db || _sugBusy) return;
   if (!S.loaded.load || !S.loaded.requests || !S.loaded.track || !S.loaded.kpi) return;
+  // 只用伺服器確認過的資料自動寫入（快取或離線時的資料可能不完整）
+  if (!['load','requests','track','kpi','loadconf'].every(c => S.fresh[c])) return;
   _sugBusy = true;
   try {
     const rm = capRows(); const learned = learnedUnits(rm);
+    { const ls = learnSamples(rm); if (learnSig(ls) !== learnSig(S.loadconf.learn)) await writeLoadConf({learn:ls}); }
     for (const x of rm.values()){
       if (!isActive(x.status)) continue;
       const L = S.load.get(x.id);
@@ -2614,6 +3063,10 @@ function capAttention(C){
   if (over.length) out.push({t:`${over.length} 天的已排時數超過可用時數（${over.slice(0, 4).map(d => showD(d.d)).join('、')}${over.length > 4 ? '…' : ''}）`, a:'鎖定時數或與企劃協調完稿日'});
   const sug = allJobs(C).filter(j => !j.confirmed).length;
   if (sug) out.push({triage:true, t:`${sug} 件使用系統預估時數，尚未確認`, a:'逐件確認'});
+  for (const j of allJobs(C)){
+    if (!j.confirmed) continue; const x = C.rm.get(j.id); const sc = x && scopeChangedAt(x.r);
+    if (sc && sc > String((S.load.get(j.id) || {}).updatedAt || '')) out.push({id:j.id, ok:true, t:`「${j.title}」的製作物或版位在你確認工時後有變動`, a:'重新確認工時'});
+  }
   return out;
 }
 function recentChanges(C){
@@ -2680,7 +3133,7 @@ function renderCapacity(){
     <div class="capmeta"><span>${conf ? `設計最後確認：${esc(showDT(conf))}` : '設計尚未確認量能'}</span><span>${all.length} 件計入量能${sugN ? `，其中 ${sugN} 件為系統預估` : ''}</span>${owner && sugN ? '<button class="btn sm" data-act="triage-open">逐件確認時數</button>' : ''}</div>
     <div class="capgrid">${C.weeks.map(big).join('')}</div>
     <div class="card"><h3 style="font-size:15px;margin-bottom:10px">逐日負載 <span class="muted" style="font-size:12px;font-weight:500">點一天看當天排入的工作</span></h3><div class="strip2">${strip}</div>${dayDetail}<div class="legend">${legend}</div></div>
-    ${att.length ? `<div class="card attn"><h3 style="font-size:15px">需要注意</h3><ul class="plain">${att.map(x => `<li><span>${esc(x.t)}</span>${x.triage ? ` <button class="linkbtn" data-act="triage-open">${esc(x.a)}</button>` : x.id ? ` <button class="linkbtn" data-act="cap-open" data-id="${esc(x.id)}">${esc(x.a)}</button>` : ` <span class="muted">${esc(x.a)}</span>`}</li>`).join('')}</ul></div>` : ''}
+    ${att.length ? `<div class="card attn"><h3 style="font-size:15px">需要注意</h3><ul class="plain">${att.map(x => `<li><span>${esc(x.t)}</span>${x.triage ? ` <button class="linkbtn" data-act="triage-open">${esc(x.a)}</button>` : x.id ? ` <button class="linkbtn" data-act="cap-open" data-id="${esc(x.id)}">${esc(x.a)}</button>${x.ok ? ` <button class="linkbtn" data-act="rescope-ok" data-id="${esc(x.id)}">工時不用改</button>` : ''}` : ` <span class="muted">${esc(x.a)}</span>`}</li>`).join('')}</ul></div>` : ''}
     ${owner ? `
     <div class="dw-actions"><button class="btn primary" data-act="cap-confirm">確認本週量能</button><span class="hint">${conf ? `上次確認：${esc(showDT(conf))}` : '尚未確認過'}。完成度平常在「週五結算」回報即可。</span></div>
     <details class="card conf" id="cap-fine" ${S.capFineOpen ? 'open' : ''}><summary>細部調整：剩餘工時、鎖定投入時數 <span class="muted" style="font-size:12px;font-weight:500">需要時才用</span></summary>
@@ -2724,6 +3177,7 @@ async function writeLoad(id, patch){
   delete doc.startDate; delete doc.overrides;
   Object.keys(doc).forEach(k => { if (doc[k] === undefined) delete doc[k]; });
   S.load.set(id, doc);
+  doc.until = untilFor(id);
   try { await enqueue('load/' + id, () => S.db.doc('load/' + id).set(doc)); return true; }
   catch(e){ handleWriteError(e); return false; }
 }
@@ -2735,8 +3189,8 @@ async function writeLoadConf(patch){
   try { await enqueue('loadconf/main', () => S.db.doc('loadconf/main').set(doc)); return true; }
   catch(e){ handleWriteError(e); return false; }
 }
-function loadStatusSync(id, st){
-  if (!S.load.has(id)) return;
+function loadStatusSync(id, st){ if (S.load.has(id)) loadStatus0(id, st); syncUntil(id); }
+function loadStatus0(id, st){
   const L0 = normLoad(S.load.get(id)); const W = L0.window;
   if (st === 'Done'){ writeLoad(id, L0.progress === 100 ? {} : {progress:100, remaining:0, remainingAt:fmtD(today0()), remainingTs:new Date().toISOString()}); return; }
   if (L0.progress === 100 && isActive(st)){ writeLoad(id, {progress:null, remaining:null, remainingAt:'', remainingTs:'', ...(st === 'On going' && !W.start ? {window:{...W, start:fmtD(today0())}} : {})}); return; }
@@ -2909,7 +3363,7 @@ function kpiCompute(p){
   const superN = inP.filter(x => x.r.urgency === 'super').length;
   const off = inP.filter(x => x.r.offSchedule).length;
   const appended = inP.filter(x => x.r.appended); const appendedUrgent = appended.filter(x => x.r.urgency === 'rush' || x.r.urgency === 'super').length;
-  const changes = inP.reduce((s, x) => s + num(x.r.edits), 0);
+  const changes = inP.reduce((s, x) => s + countChanges(x.r), 0);
   const leads = done.map(x => {
     const c = x.r.createdAt ? day0(new Date(x.r.createdAt)) : null; const b = parseD(x.r.briefDate); const dl = parseD(x.t.deliveredDate);
     if (!b || !dl) return null; const st = c && c > b ? c : b; return workdays(st, dl);
@@ -2998,12 +3452,22 @@ function renderKpi(){
     fillConf();
   }
   $('.js-demo', sec).textContent = S.demo ? '關閉範例資料' : '預覽範例資料';
-  const years = new Set([today0().getFullYear(), S.period.y]);
+  const years = new Set([today0().getFullYear(), today0().getFullYear() - 1, S.period.y]);
   for (const x of allRows(true)){ const d = parseD(x.r.dueDate); if (d) years.add(d.getFullYear()); }
   const ysel = $('#k-year'); const ys = [...years].sort((a,b) => b - a);
   if (ysel.dataset.sig !== ys.join(',')){ ysel.innerHTML = ys.map(y => `<option value="${y}">${y} 年</option>`).join(''); ysel.dataset.sig = ys.join(','); }
   ysel.value = String(S.period.y);
   $$('.js-half button', sec).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.half === S.period.h)));
+  { // 結算期間的較早案件只在這裡讀取（交件日在期間內的案件，until 一定晚於期間開始日）
+    const lo = fmtD(periodRange(S.period)[0]);
+    if (!histHas(lo)){
+      $('.js-kpi', sec).innerHTML = S.histFail
+        ? '<div class="card empty"><b>讀取這段期間的資料失敗</b><span>請確認網路連線後再試一次。</span><button class="btn" data-act="hist-retry">重新讀取</button></div>'
+        : '<div class="card empty"><b>讀取這段期間的資料中…</b><span>較早的案件只在需要時讀取，以節省資料庫用量。</span></div>';
+      if (!S.histFail) loadHist(lo);
+      return;
+    }
+  }
   const K = kpiCompute(S.period);
   const box = $('.js-kpi', sec);
   if (!K.inP.length){
@@ -3048,10 +3512,11 @@ function renderKpi(){
         <tbody>${K.planners.map(o => `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${o.urgent}</td><td class="n">${o.off}</td><td class="n">${o.ratings.length ? (o.ratings.reduce((a,b) => a + b, 0) / o.ratings.length).toFixed(1) : '—'}</td></tr>`).join('')}</tbody></table></div></div>
     </div>
     <div style="display:grid;gap:10px"><h3 style="font-size:15px">本期案件明細 <span class="muted" style="font-size:12px;font-weight:500">點一列可補登 KPI 紀錄</span></h3>
+      <p class="hint">完稿日如果改過，下方會顯示原訂日期，準時率以目前的完稿日計算。需求變更次數自 ${esc(showD(CHANGE_DEF_FROM))} 起只計入你套用的企劃變更，以及修改原因選「企劃要求」的修改。</p>
       <div class="tablewrap"><table><thead><tr><th>編號</th><th>專案</th><th>類別</th><th>等級</th><th>完稿日</th><th>交件日</th><th>狀態</th><th class="n">修改</th><th class="n">點數</th><th class="n">評分</th></tr></thead>
       <tbody>${[...K.inP].sort((a,b) => (a.r.dueDate || '').localeCompare(b.r.dueDate || '')).map(x => {
         const late = x.t.deliveredDate && x.r.dueDate && x.t.deliveredDate > x.r.dueDate;
-        return `<tr class="clk" data-act="open" data-id="${esc(x.id)}"><td class="mono" style="white-space:nowrap">${esc(x.r.no || x.id)}</td><td>${esc(x.r.title)}${x.gone ? ' <span class="tag">已刪除</span>' : ''}${x.manual ? ' <span class="tag">自行登錄</span>' : ''}</td><td style="white-space:nowrap">${esc(CAT[x.r.category]?.zh || '')}</td><td>${urgPill(x.r.urgency)}</td><td style="white-space:nowrap">${esc(showD(x.r.dueDate))}</td><td style="white-space:nowrap">${x.t.deliveredDate ? esc(showD(x.t.deliveredDate)) + (late ? ` <span class="tag warn">晚 ${Math.round((parseD(x.t.deliveredDate) - parseD(x.r.dueDate)) / 864e5)} 天</span>` : '') : '—'}</td><td>${statusPill(x.status)}</td><td class="n">${num(x.k?.revisions)}</td><td class="n">${r1(pointsOf(x.r, x.k))}</td><td class="n">${num(x.r.rating) ? num(x.r.rating) : '—'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+        return `<tr class="clk" data-act="open" data-id="${esc(x.id)}"><td class="mono" style="white-space:nowrap">${esc(x.r.no || x.id)}</td><td>${esc(x.r.title)}${x.gone ? ' <span class="tag">已刪除</span>' : ''}${x.manual ? ' <span class="tag">自行登錄</span>' : ''}</td><td style="white-space:nowrap">${esc(CAT[x.r.category]?.zh || '')}</td><td>${urgPill(x.r.urgency)}</td><td style="white-space:nowrap">${esc(showD(x.r.dueDate))}${(origDue(x.r) || x.r.origDue) && (origDue(x.r) || x.r.origDue) !== x.r.dueDate ? `<div class="muted" style="font-size:11.5px">原訂 ${esc(showD(origDue(x.r) || x.r.origDue))}</div>` : ''}</td><td style="white-space:nowrap">${x.t.deliveredDate ? esc(showD(x.t.deliveredDate)) + (late ? ` <span class="tag warn">晚 ${Math.round((parseD(x.t.deliveredDate) - parseD(x.r.dueDate)) / 864e5)} 天</span>` : '') : '—'}</td><td>${statusPill(x.status)}</td><td class="n">${num(x.k?.revisions)}</td><td class="n">${r1(pointsOf(x.r, x.k))}</td><td class="n">${num(x.r.rating) ? num(x.r.rating) : '—'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
   $('.js-csv', box).hidden = !S.downloads;
 }
 function fillConf(force){
@@ -3085,11 +3550,11 @@ async function saveConf(){
 async function exportCsv(){
   if (!S.downloads){ toast('這個檢視無法下載檔案'); return; }
   const K = kpiCompute(S.period);
-  const head = ['編號','來源','專案名稱','業務單位','需求類別','版位','數量','負責企劃','送單時間','資料提供日','完稿日','交件日','等級','工作天','插件','狀態','準時','延遲歸因','修改次數','難度','點數','滿意度','需求變更','工時','私人備註'];
+  const head = ['編號','來源','專案名稱','業務單位','需求類別','版位','數量','負責企劃','送單時間','資料提供日','完稿日','原訂完稿日','交件日','等級','工作天','插件','狀態','準時','延遲歸因','修改次數','難度','點數','滿意度','需求變更','工時','私人備註'];
   const cell = v => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const rows = K.inP.map(x => {
     const late = x.t.deliveredDate && x.r.dueDate ? (x.t.deliveredDate > x.r.dueDate ? '否' : '是') : '';
-    return [x.r.no || x.id, x.manual ? '自行登錄' : '需求單', x.r.title, x.r.company, CAT[x.r.category]?.zh, (x.r.channels || []).join('、'), x.r.qty, x.r.planner, showDT(x.r.createdAt), x.r.briefDate, x.r.dueDate, x.t.deliveredDate, URG[x.r.urgency]?.zh, x.r.leadDays, x.r.offSchedule ? '是' : '', STATUS[x.status]?.zh, late, DELAY[x.k?.delayCause || ''] && x.k?.delayCause ? DELAY[x.k.delayCause] : '', num(x.k?.revisions), DIFF[x.k?.difficulty || 'normal'], r1(pointsOf(x.r, x.k)), x.r.rating || '', x.r.edits || 0, x.k?.hours ?? '', x.k?.note || ''].map(cell).join(',');
+    return [x.r.no || x.id, x.manual ? '自行登錄' : '需求單', x.r.title, x.r.company, CAT[x.r.category]?.zh, (x.r.channels || []).join('、'), x.r.qty, x.r.planner, showDT(x.r.createdAt), x.r.briefDate, x.r.dueDate, (origDue(x.r) || x.r.origDue || '') !== x.r.dueDate ? (origDue(x.r) || x.r.origDue || '') : '', x.t.deliveredDate, URG[x.r.urgency]?.zh, x.r.leadDays, x.r.offSchedule ? '是' : '', STATUS[x.status]?.zh, late, DELAY[x.k?.delayCause || ''] && x.k?.delayCause ? DELAY[x.k.delayCause] : '', num(x.k?.revisions), DIFF[x.k?.difficulty || 'normal'], r1(pointsOf(x.r, x.k)), x.r.rating || '', countChanges(x.r), x.k?.hours ?? '', x.k?.note || ''].map(cell).join(',');
   });
   const csv = '﻿' + [head.join(','), ...rows].join('\r\n');
   try { await S.downloads.save({filename:`設計KPI_${S.period.y}${S.period.h === 1 ? 'H1' : 'H2'}${S.demo ? '_範例' : ''}.csv`, data:new Blob([csv], {type:'text/csv'})}); }
@@ -3098,9 +3563,18 @@ async function exportCsv(){
 
 /* ---------------- SETUP (owner) ---------------- */
 async function exportBackup(){
-  const obj = o => Object.fromEntries(o);
-  const data = {format:'design-request-backup', version:1, exportedAt:new Date().toISOString(), collections:{
-    requests:obj(S.requests), track:obj(S.track), kpi:obj(S.kpi), busy:obj(S.busy), settings:{main:S.settings}, kpiconf:{main:S.kpiconf}}};
+  // 備份一律讀完整資料（畫面上可能只讀了近期資料）
+  if (!S.db){ writeBlocked(); return; }
+  const cols = ['requests','track','kpi','busy','load','counters'];
+  const one = async p => { try { const s0 = await S.db.doc(p).get(); return s0.exists ? s0.data() : null; } catch(e){ return null; } };
+  let snaps, conf;
+  try { [snaps, conf] = await Promise.all([Promise.all(cols.map(c => S.db.collection(c).get())), Promise.all(['settings/main','kpiconf/main','loadconf/main'].map(one))]); }
+  catch(e){ toast('讀取完整資料失敗，請稍後再試'); return; }
+  const collections = {};
+  cols.forEach((c, i) => { collections[c] = Object.fromEntries(snaps[i].docs.map(d => [d.id, d.data()])); });
+  collections.settings = {main:conf[0] || S.settings}; collections.kpiconf = {main:conf[1] || S.kpiconf};
+  if (conf[2]) collections.loadconf = {main:conf[2]};
+  const data = {format:'design-request-backup', version:1, exportedAt:new Date().toISOString(), collections};
   const d = new Date(); const name = `設計需求單備份_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
   await S.downloads.save({filename:name, data:new Blob([JSON.stringify(data, null, 1)], {type:'application/json'})});
 }
@@ -3111,11 +3585,16 @@ async function importBackup(file){
   if (!data || data.format !== 'design-request-backup' || !data.collections){ msg.textContent = '這不是本工具匯出的備份檔。'; return; }
   const entries = [];
   for (const [col, docs] of Object.entries(data.collections)){
-    if (!['requests','track','kpi','busy','settings','kpiconf','counters'].includes(col)) continue;
-    for (const [id, d] of Object.entries(docs || {})) if (d && typeof d === 'object' && /^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)) entries.push([col + '/' + id, d]);
+    if (!['requests','track','kpi','busy','load','settings','kpiconf','loadconf','counters'].includes(col)) continue;
+    for (const [id, d0] of Object.entries(docs || {})) if (d0 && typeof d0 === 'object' && /^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)){
+      // 匯入後重新整理讀取範圍：拿掉設定裡的完成標記，下次開啟時會重新檢查每份文件
+      const d = col === 'settings' && id === 'main' ? (({recent, ...rest}) => rest)(d0) : d0;
+      entries.push([col + '/' + id, d]);
+    }
   }
   msg.textContent = `匯入中…（共 ${entries.length} 筆）`;
-  try { await S.db.batchSet(entries); msg.textContent = `已匯入 ${entries.length} 筆資料。`; toast('匯入完成'); }
+  const putAll = S.db.batchSet ? e => S.db.batchSet(e) : async e => { for (const [p, d] of e) await S.db.doc(p).set(d); };
+  try { await putAll(entries); msg.textContent = `已匯入 ${entries.length} 筆資料。${S.db.billedReads ? '請重新整理頁面，系統會重新整理資料的讀取範圍。' : ''}`; toast('匯入完成'); }
   catch(e){ msg.textContent = '匯入失敗：請確認你已用設計窗口的 Google 帳號登入。'; }
 }
 function renderSetup(){
@@ -3195,6 +3674,7 @@ async function saveSetup(ev){
   warn.style.color = 'var(--good-ink)';
   $('#s-channels').value = chList.join('\n');
   const s = {channels:chList, presets:pp.out, designer:$('#s-designer').value.trim(), approver:$('#s-approver').value.trim() || '主管', cutoff:$('#s-cutoff').value || '16:30', companies:lines('s-companies'), holidays:hol.sort(), rules:lines('s-rules')};
+  if (S.settings.recent) s.recent = S.settings.recent;
   S.settings = {...DEFAULT_SETTINGS, ...s}; refreshHolidays();
   try { await enqueue('settings/main', () => S.db.doc('settings/main').set(s)); delete $('#setup-form').dataset.dirty; toast('已儲存設定'); renderNav(); }
   catch(e){ handleWriteError(e); }
@@ -3245,6 +3725,7 @@ function toggleDemo(on){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', ev => {
+  if (S.bellOpen && !ev.target.closest('#bellw')) toggleBell(false);
   const tab = ev.target.closest('[data-view]');
   if (tab){ location.hash = tab.dataset.view; return; }
   const fb = ev.target.closest('[data-filter]');
@@ -3372,12 +3853,22 @@ document.addEventListener('click', ev => {
   else if (act === 'save-conf') saveConf();
   else if (act === 'reset-conf'){ S.kpiconf = structuredClone(DEFAULT_KPICONF); fillConf(true); $('#v-kpi .js-conf').dataset.dirty = '1'; toast('已填入預設值，按「儲存設定」後生效'); }
   else if (act === 'edit-req'){ S.drawerMode = 'edit'; S.drawerDirty = true; renderDrawer(); }
-  else if (act === 'edit-cancel'){ S.drawerMode = 'view'; S.drawerDirty = false; renderDrawer(); }
+  else if (act === 'owner-edit'){ S.editFromReq = null; S.drawerMode = 'edit'; S.drawerDirty = true; renderDrawer(); }
+  else if (act === 'edit-cancel'){ S.editFromReq = null; S.drawerMode = 'view'; S.drawerDirty = false; renderDrawer(); }
+  else if (act === 'creq-open'){ S.creqOpen = S.drawerId; S.drawerDirty = true; renderDrawer(); setTimeout(() => $('#cr-text')?.focus(), 0); }
+  else if (act === 'creq-cancel'){ S.creqOpen = null; S.drawerDirty = false; renderDrawer(); }
+  else if (act === 'creq-ok' || act === 'creq-no'){ answerChangeReq(a.dataset.cid, act === 'creq-ok'); }
+  else if (act === 'bell'){ toggleBell(); }
+  else if (act === 'bell-all'){ if (S.seen && S.db && !S.demo){ writeSeen({bellAll:new Date().toISOString()}); renderNav(); if (S.view === 'desk') renderDesk(); } }
+  else if (act === 'bell-go'){ toggleBell(false); openDrawer(a.dataset.id); }
+  else if (act === 'hist-all'){ loadHist(''); renderCurrent(); }
+  else if (act === 'hist-retry'){ S.histFail = false; renderCurrent(); }
+  else if (act === 'rescope-ok'){ writeLoad(a.dataset.id, {}).then(ok => { if (ok){ toast('已確認工時不用調整'); renderCurrent(); } }); }
   else if (act === 'withdraw'){
     if (!S.armedDelete){ S.armedDelete = true; renderDrawer(); return; }
     S.armedDelete = false; const id = S.drawerId;
     if (S.demo || !S.db){ writeBlocked(); return; }
-    enqueue('requests/' + id, () => S.db.doc('requests/' + id).update({withdrawn:true, withdrawnAt:new Date().toISOString()}))
+    enqueue('requests/' + id, () => S.db.doc('requests/' + id).update({withdrawn:true, withdrawnAt:new Date().toISOString(), until:keepUntil()}))
       .then(() => { toast('已撤回需求'); renderDrawer(); }, handleWriteError);
   }
   else if (act === 'delete'){
@@ -3448,6 +3939,7 @@ document.addEventListener('input', ev => {
 document.addEventListener('submit', ev => {
   if (ev.target.id === 'req-form') submitForm(ev);
   else if (ev.target.id === 'edit-form') saveEdit(ev);
+  else if (ev.target.id === 'creq-form') saveChangeReq(ev);
   else if (ev.target.id === 'own-form') saveOwner(ev);
   else if (ev.target.id === 'man-form') saveManual(ev);
   else if (ev.target.id === 'load-form') saveLoadForm(ev);
@@ -3461,6 +3953,7 @@ document.addEventListener('focusin', ev => {
 // 點進去時 mouseup 會把剛選好的範圍取消，攔一次
 document.addEventListener('mouseup', ev => { const t = ev.target; if (t.dataset && t.dataset.sel){ ev.preventDefault(); delete t.dataset.sel; } });
 document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && S.bellOpen){ toggleBell(false); $('#bell')?.focus(); return; }
   if (ev.key === 'Escape' && !$('#drawer').hidden){ closeDrawer(); return; }
   if (ev.key === 'Enter' && !ev.isComposing && S.drawerMode === 'triage' && !$('#drawer').hidden && !ev.target.matches('button, textarea, a')){
     ev.preventDefault();
@@ -3497,7 +3990,7 @@ async function boot(){
   setView(location.hash.slice(1), true);
   const use = name => (window.claude && typeof window.claude.use === 'function') ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
   const [db, user, downloads] = await Promise.all([use('db'), use('user'), use('downloads')]);
-  S.db = db; S.user = user; S.downloads = downloads;
+  S.db = db ? histDb(db) : null; S.user = user; S.downloads = downloads;
   if (user){
     const [own, id, cw] = await Promise.all([user.isOwner(), user.id(), user.can('data.write')]);
     S.isOwner = !!own; S.uid = id || null; S.canWrite = cw;
@@ -3516,22 +4009,30 @@ async function boot(){
   const timer = setTimeout(() => { if (!S.loaded.requests){ S.conn = 'slow'; renderNotices(); } }, 10000);
   const fresh = snap => { if (!snap.metadata.fromCache){ clearTimeout(timer); if (S.conn === 'slow'){ S.conn = 'ok'; } } };
   const onErr = e => { clearTimeout(timer); if (e && e.code === 'revoked'){ S.conn = 'none'; } onData(); };
-  db.collection('requests').onSnapshot(snap => { S.requests = new Map(snap.docs.map(d => [d.id, d.data()])); S.loaded.requests = true; fresh(snap); onData(); }, onErr);
-  db.collection('busy').onSnapshot(snap => { S.busy = new Map(snap.docs.map(d => [d.id, d.data()])); onData(); }, onErr);
-  db.collection('track').onSnapshot(snap => { S.track = new Map(snap.docs.map(d => [d.id, d.data()])); S.loaded.track = true; onData(); }, onErr);
+  // 資料庫依讀取次數計費時（GitHub 版），整理完成後只讀未結案與近期結案的文件
+  S.win = !!(db.billedReads && db.initialSettings && db.initialSettings.recent && db.initialSettings.recent.v === 1);
+  S.winDay = fmtD(today0());
+  const Q = c => S.win ? db.collection(c).where('until', '>=', S.winDay) : db.collection(c);
+  const isFresh = snap => !(snap && snap.metadata && snap.metadata.fromCache);
+  const live = (c, after) => snap => { S.live[c] = new Map(snap.docs.map(d => [d.id, d.data()])); if (isFresh(snap)) S.fresh[c] = true; remerge(c); if (after) after(snap); onData(); };
+  Q('requests').onSnapshot(live('requests', snap => { S.loaded.requests = true; fresh(snap); }), onErr);
+  Q('busy').onSnapshot(live('busy'), onErr);
+  Q('track').onSnapshot(live('track', () => { S.loaded.track = true; }), onErr);
   db.doc('settings/main').onSnapshot(snap => {
+    S.settingsRaw = snap.exists ? snap.data() : {}; if (isFresh(snap)) S.fresh.settings = true;
     if (snap.exists){ S.settings = {...DEFAULT_SETTINGS, ...snap.data()}; refreshHolidays(); fillSetup(); }
     onData();
   }, onErr);
   if (S.isOwner || S.isManager){
-    db.collection('load').onSnapshot(snap => { S.load = new Map(snap.docs.map(d => [d.id, d.data()])); S.loaded.load = true; onData(); }, onErr);
-    db.doc('loadconf/main').onSnapshot(snap => { if (snap.exists) S.loadconf = {meetingHours:4, leaves:[], ...snap.data()}; S.loaded.loadconf = true; onData(); }, onErr);
+    Q('load').onSnapshot(live('load', () => { S.loaded.load = true; }), onErr);
+    db.doc('loadconf/main').onSnapshot(snap => { if (snap.exists) S.loadconf = {meetingHours:4, leaves:[], ...snap.data()}; S.loaded.loadconf = true; if (isFresh(snap)) S.fresh.loadconf = true; onData(); }, onErr);
   }
   if (S.isOwner){
-    db.collection('kpi').onSnapshot(snap => { S.kpi = new Map(snap.docs.map(d => [d.id, d.data()])); S.loaded.kpi = true; onData(); }, onErr);
+    Q('kpi').onSnapshot(live('kpi', () => { S.loaded.kpi = true; }), onErr);
     db.doc('kpiconf/seen').onSnapshot(snap => {
       if (snap.exists) S.seen = {since:'', ids:{}, ...snap.data()};
-      else { S.seen = {since:new Date().toISOString(), ids:{}}; if (!S.demo) enqueue('kpiconf/seen', () => db.doc('kpiconf/seen').set(S.seen)).catch(() => {}); }
+      // 只有伺服器確認「真的沒有」才建立（快取或離線時不寫，避免蓋掉已讀紀錄）
+      else if (isFresh(snap)){ S.seen = {since:new Date().toISOString(), ids:{}}; if (!S.demo) enqueue('kpiconf/seen', () => db.doc('kpiconf/seen').set(S.seen)).catch(() => {}); }
       onData();
     }, onErr);
     db.doc('kpiconf/main').onSnapshot(snap => {
