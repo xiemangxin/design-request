@@ -19,6 +19,7 @@
   --series:#2a78d6; --grid:#e6e9ee;
   --st-good:#0ca30c; --st-warn:#fab219; --st-serious:#ec835a; --st-crit:#d03b3b; --st-muted:#9aa3b2;
   --crit-ink:#b42323; --warn-ink:#8a5a00; --good-ink:#0a7a0a;
+  --add-bg:#dcf2dc; --del-bg:#fbe3e3; --hl-bg:#fff1bf; --hl-line:#e6c454;
   --c:#00a0e3; --m:#e4007f; --y:#f2cf00;
   --shadow:0 18px 50px -12px rgba(20,27,38,.28);
   --f-display:"Archivo","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
@@ -32,6 +33,7 @@
     --accent:#6c9ef2; --accent-hover:#8bb3f6; --accent-ink:#0b1220; --accent-soft:#1a2942;
     --series:#3987e5; --grid:#252e3a;
     --st-muted:#6b7585; --crit-ink:#f08585; --warn-ink:#f5c454; --good-ink:#5fd15f;
+    --add-bg:#173a1e; --del-bg:#41201f; --hl-bg:#3d3314; --hl-line:#8a7323;
     --shadow:0 18px 50px -12px rgba(0,0,0,.6);
     color-scheme:dark;
   }
@@ -42,6 +44,7 @@
   --accent:#6c9ef2; --accent-hover:#8bb3f6; --accent-ink:#0b1220; --accent-soft:#1a2942;
   --series:#3987e5; --grid:#252e3a;
   --st-muted:#6b7585; --crit-ink:#f08585; --warn-ink:#f5c454; --good-ink:#5fd15f;
+    --add-bg:#173a1e; --del-bg:#41201f; --hl-bg:#3d3314; --hl-line:#8a7323;
   --shadow:0 18px 50px -12px rgba(0,0,0,.6);
   color-scheme:dark;
 }
@@ -518,6 +521,37 @@ details.more>summary .muted{font-weight:500;font-size:12px}
 .cl-h{color:var(--ink-3);font-size:12px}
 .cl-f{color:var(--ink-2);overflow-wrap:anywhere;white-space:pre-line}
 .cl-f b{color:var(--ink);font-weight:600}
+.cl-e>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:3px;cursor:pointer;list-style:none;border-radius:6px}
+.cl-e>summary::-webkit-details-marker{display:none}
+.cl-e>summary>*{grid-column:1}
+.cl-e>summary::after{content:"";grid-column:2;grid-row:1/span 2;align-self:center;width:7px;height:7px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(-45deg);transition:transform .15s}
+.cl-e[open]>summary::after{transform:rotate(45deg)}
+.cl-e>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cl-s{color:var(--ink);overflow-wrap:anywhere}
+.cl-d{display:grid;gap:10px;margin-top:8px;padding:10px 12px;background:var(--surface-2);border-radius:8px;justify-items:start}
+.cl-d>*{justify-self:stretch}
+.cl-d>.linkbtn{justify-self:start}
+.cd-f{display:grid;gap:3px}
+.cd-f>b{font-size:12px;color:var(--ink-2);font-weight:600}
+.dl{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px;overflow-wrap:anywhere;line-height:1.6}
+.dl .dm{color:var(--ink-3);text-align:center}
+.dl.del .dm{color:var(--crit-ink)} .dl.add .dm{color:var(--good-ink)}
+.dl.gap{display:block;color:var(--ink-3);padding-left:18px}
+.dl del,.hl-gone del,.hl-was del{background:var(--del-bg);color:var(--crit-ink);text-decoration:line-through;text-decoration-thickness:1px;border-radius:2px;padding:0 1px}
+.dl ins{background:var(--add-bg);color:var(--good-ink);text-decoration:none;border-radius:2px;padding:0 1px}
+.cl-note{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.hlbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:flex-end;margin:0 0 10px;font-size:13px}
+.hlbar.on{justify-content:space-between;padding:8px 12px;border-radius:8px;background:var(--hl-bg);box-shadow:inset 3px 0 0 var(--hl-line)}
+mark.hl{background:var(--hl-bg);color:inherit;border-radius:3px;padding:0 2px;box-shadow:0 0 0 1px var(--hl-line)}
+.it-table tr.hl td{background:var(--hl-bg)}
+.it-table tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--hl-line)}
+.it-table tr.hl-was-row td{padding-top:0;font-size:12px;color:var(--ink-2);background:var(--hl-bg);box-shadow:inset 3px 0 0 var(--hl-line)}
+.hl-was{font-size:12px;color:var(--ink-2)}
+.tag.hlt{border-color:var(--hl-line);color:var(--ink)}
+.hl-gone{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-top:6px;font-size:12px;color:var(--ink-2)}
+.pre-ls>div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.5em}
+.path.hl{background:var(--hl-bg);box-shadow:0 0 0 1px var(--hl-line);border-radius:6px}
 .creq{display:grid;gap:10px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-radius:10px;padding:12px 14px}
 .creq-i{display:grid;gap:4px;font-size:13.5px}
 .creq-i+.creq-i{border-top:1px solid var(--line);padding-top:10px}
@@ -945,6 +979,7 @@ const S = {
 const WCOLS = ['requests','track','kpi','busy','load'];
 S.live = Object.fromEntries(WCOLS.map(c => [c, new Map()]));
 S.hist = Object.fromEntries(WCOLS.map(c => [c, new Map()]));
+S.clOpen = {}; S.hl = null; S.drawerSince = null;
 function remerge(c){ S[c] = S.hist[c].size ? new Map([...S.hist[c], ...S.live[c]]) : S.live[c]; }
 const queues = {};
 function enqueue(path, fn){
@@ -1629,9 +1664,9 @@ const asList = (arr, one) => (Array.isArray(arr) && arr.length ? arr : (one ? [o
 function linkRowHTML(v, ph){ return `<div class="lk-row"><input type="text" class="lk-in mono" value="${esc(v || '')}" placeholder="${esc(ph || '')}" spellcheck="false" aria-label="路徑或連結"><button type="button" class="it-del" data-act="link-del" aria-label="移除這筆">×</button></div>`; }
 function linksEditorHTML(id, list, ph){ const rows = list && list.length ? list : ['']; return `<div class="links" id="${id}"><div class="lk-rows">${rows.map(u => linkRowHTML(u, ph)).join('')}</div><button type="button" class="btn sm" data-act="link-add" data-ph="${esc(ph)}">＋ 新增一筆</button></div>`; }
 function readLinks(box){ return box ? $$('.lk-in', box).map(i => i.value.trim()).filter(Boolean) : []; }
-function linkListHTML(list){
+function linkListHTML(list, hs){
   return `<div class="linklist">${list.map(u => { const w = safeUrl(u);
-    return `<div class="path">${w ? `<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w)}</a>` : `<code>${esc(u)}</code>`}<button class="btn sm" data-act="copy" data-text="${esc(u)}">複製</button></div>`; }).join('')}${list.some(u => !safeUrl(u)) ? '<span class="hint">網芳路徑請複製後，貼到檔案總管的網址列開啟。</span>' : ''}</div>`;
+    return `<div class="path${hlState(hs, u) !== undefined ? ' hl' : ''}">${w ? `<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w)}</a>` : `<code>${esc(u)}</code>`}<button class="btn sm" data-act="copy" data-text="${esc(u)}">複製</button></div>`; }).join('')}${list.some(u => !safeUrl(u)) ? '<span class="hint">網芳路徑請複製後，貼到檔案總管的網址列開啟。</span>' : ''}${goneHTML(hs, '已移除')}</div>`;
 }
 
 /* ---------------- spec items ---------------- */
@@ -1786,9 +1821,13 @@ function specsText(items, note, phys){
   if (note) lines.push(note);
   return lines.join('\n');
 }
-function itemsViewHTML(r){
-  if (!Array.isArray(r.items) || !r.items.length) return `<span class="pre">${esc(r.specs) || '—'}</span>`;
-  return `<table class="it-table"><tbody>${r.items.map(it => `<tr><td>${esc(it.name) || '—'}</td><td class="mono" style="white-space:nowrap">${esc(sizeLabel(it.size, isPhysical(r.category, r.channels), it.unit))}</td><td class="n">${it.qty ? '× ' + num(it.qty) : ''}</td><td class="muted">${esc(it.note)}</td></tr>`).join('')}</tbody></table>${r.specsNote ? `<p class="pre" style="margin-top:6px">${esc(r.specsNote)}</p>` : ''}`;
+function itemsViewHTML(r, hs){
+  if (!Array.isArray(r.items) || !r.items.length) return hs ? linesHL(r.specs, hs) : `<span class="pre">${esc(r.specs) || '—'}</span>`;
+  const phys = isPhysical(r.category, r.channels);
+  return `<table class="it-table"><tbody>${r.items.map(it => {
+    const line = specsText([it], '', phys); const s = hlState(hs, line);
+    return `<tr${s !== undefined ? ' class="hl"' : ''}><td>${esc(it.name) || '—'}${s !== undefined ? ` <span class="tag hlt">${s === null ? '新增' : '修改'}</span>` : ''}</td><td class="mono" style="white-space:nowrap">${esc(sizeLabel(it.size, phys, it.unit))}</td><td class="n">${it.qty ? '× ' + num(it.qty) : ''}</td><td class="muted">${esc(it.note)}</td></tr>${s ? `<tr class="hl-was-row"><td colspan="4">修改前：${wasHTML(s, line)}</td></tr>` : ''}`;
+  }).join('')}</tbody></table>${r.specsNote ? (hs ? `<div style="margin-top:6px">${linesHL(r.specsNote, hs, true)}</div>` : `<p class="pre" style="margin-top:6px">${esc(r.specsNote)}</p>`) : ''}${goneHTML(hs, '已刪除')}`;
 }
 function busyRows(){
   const out = [];
@@ -2110,6 +2149,177 @@ const REASON_ZH = Object.fromEntries(EDIT_REASONS);
 const clip = (v, n) => { v = String(v ?? ''); return v.length > n ? v.slice(0, n) + '…' : v; };
 const clStore = (k, v) => clip(Array.isArray(v) ? v.filter(Boolean).join('\n') : (v ?? ''), 300);
 const clShow = (k, v) => { v = String(v ?? ''); if (DATE_KEYS.includes(k)) return v ? showD(v) : ''; return (k === 'channels' || k === 'filePaths' || k === 'refLinks') ? v.split('\n').join('、') : v; };
+
+/* 比對：多行欄位逐行比對，只存有變動的行（不存整段前後內容） */
+const LINE_KEYS = ['channels','specs','filePaths','refLinks','notes'];
+const LIST_KEYS = ['channels','filePaths','refLinks'];
+const fullText = v => Array.isArray(v) ? v.filter(Boolean).join('\n') : String(v ?? '');
+const toLines = t => String(t ?? '').split('\n').map(s => s.trim()).filter(Boolean);
+function lineDiff(A, B){
+  const n = A.length, m = B.length;
+  if (n * m > 160000) return [...A.map(t => ['-', t]), ...B.map(t => ['+', t])];
+  const L = Array.from({length:n + 1}, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n && j < m){ if (A[i] === B[j]){ out.push(['=', A[i]]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) out.push(['-', A[i++]]); else out.push(['+', B[j++]]); }
+  while (i < n) out.push(['-', A[i++]]);
+  while (j < m) out.push(['+', B[j++]]);
+  return out;
+}
+// 存成 [{o:'-'|'+', t}]；兩段變動之間放 {o:'~'}；超過 40 行時最後放 {o:'…', t:剩餘行數}（資料庫不接受陣列裡再放陣列）
+function lineOps(k, A, B){
+  let d;
+  if (LIST_KEYS.includes(k)){ const a = new Set(A), b = new Set(B); d = [...A.filter(t => !b.has(t)).map(t => ['-', t]), ...B.filter(t => !a.has(t)).map(t => ['+', t])]; }
+  else d = lineDiff(A, B);
+  const out = []; let gap = false, more = 0;
+  for (const [o, t] of d){
+    if (o === '='){ if (out.length) gap = true; continue; }
+    if (out.length >= 40){ more++; continue; }
+    if (gap){ out.push({o:'~'}); gap = false; }
+    out.push({o, t:clip(t, 200)});
+  }
+  if (more) out.push({o:'…', t:String(more)});
+  return out;
+}
+// 紀錄中的一個欄位 → 變動行；舊格式 [修改前, 修改後] 在顯示時才比對
+function fieldOps(k, v){
+  if (v && !Array.isArray(v) && Array.isArray(v.l)) return {ops:v.l, trunc:false};
+  if (!Array.isArray(v) || !LINE_KEYS.includes(k)) return null;
+  const cut = s => s.length > 300 && s.endsWith('…');
+  const a = String(v[0] ?? ''), b = String(v[1] ?? ''); const A = toLines(a), B = toLines(b);
+  if (cut(a)) A.pop(); if (cut(b)) B.pop();
+  return {ops:lineOps(k, A, B), trunc:cut(a) || cut(b)};
+}
+// 同一行只改一部分：找出前後相同的部分，數字和英文字不從中間切開
+function midDiff(a, b){
+  const n = Math.min(a.length, b.length); let p = 0;
+  while (p < n && a[p] === b[p]) p++;
+  let s = 0; while (s < n - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+  const w = c => /[0-9A-Za-z.]/.test(c || '');
+  while (p > 0 && w(a[p - 1]) && (w(a[p]) || w(b[p]))) p--;
+  while (s > 0 && w(a[a.length - s]) && (w(a[a.length - s - 1]) || w(b[b.length - s - 1]))) s--;
+  return {pre:a.slice(0, p), om:a.slice(p, a.length - s), nm:b.slice(p, b.length - s), suf:a.slice(a.length - s)};
+}
+const sameish = (a, b) => { const m = midDiff(a, b); return m.pre.length + m.suf.length >= Math.max(2, Math.min(a.length, b.length) * 0.4); };
+// 變動行 → 顯示用的列：修改（同一行改了部分）、新增、刪除
+function opRows(ops, pair){
+  const rows = []; let del = [], add = [];
+  const flush = () => {
+    const used = new Set();
+    for (const a of del){
+      const j = pair ? add.findIndex((b, i) => !used.has(i) && sameish(a, b)) : -1;
+      if (j >= 0){ used.add(j); rows.push({k:'mod', a, b:add[j]}); } else rows.push({k:'del', t:a});
+    }
+    add.forEach((b, i) => { if (!used.has(i)) rows.push({k:'add', t:b}); });
+    del = []; add = [];
+  };
+  for (const op of ops || []){
+    if (!op) continue;
+    if (op.o === '-') del.push(String(op.t ?? '')); else if (op.o === '+') add.push(String(op.t ?? ''));
+    else { flush(); rows.push(op.o === '…' ? {k:'more', n:num(op.t)} : {k:'gap'}); }
+  }
+  flush();
+  while (rows.length && rows[0].k === 'gap') rows.shift();
+  while (rows.length && rows[rows.length - 1].k === 'gap') rows.pop();
+  return rows;
+}
+function fieldSummary(k, rows, v){
+  const name = CL_NAME[k] || k;
+  if (!rows) return DATE_KEYS.includes(k) ? `${name} ${showD(v[0]) || '（空白）'} → ${showD(v[1]) || '（空白）'}` : name;
+  const pick = kk => rows.filter(x => x.k === kk);
+  const more = rows.find(x => x.k === 'more');
+  if (k === 'channels') return `${name}（${[pick('add').length ? '新增 ' + pick('add').map(x => x.t).join('、') : '', pick('del').length ? '移除 ' + pick('del').map(x => x.t).join('、') : ''].filter(Boolean).join('，')}）`;
+  const u = LIST_KEYS.includes(k) ? '個' : '行';
+  return `${name}（${[pick('mod').length ? `修改 ${pick('mod').length} ${u}` : '', pick('add').length ? `新增 ${pick('add').length} ${u}` : '', pick('del').length ? `${LIST_KEYS.includes(k) ? '移除' : '刪除'} ${pick('del').length} ${u}` : '', more ? `另有 ${more.n} 行` : ''].filter(Boolean).join('、')}）`;
+}
+function rowsHTML(rows){
+  return rows.map(x => {
+    if (x.k === 'gap') return '<div class="dl gap" aria-hidden="true">⋯</div>';
+    if (x.k === 'more') return `<div class="dl gap">另有 ${x.n} 行變動未列出</div>`;
+    if (x.k === 'del') return `<div class="dl del"><span class="dm" aria-hidden="true">−</span><span><del><span class="sr">刪除：</span>${esc(x.t)}</del></span></div>`;
+    if (x.k === 'add') return `<div class="dl add"><span class="dm" aria-hidden="true">＋</span><span><ins><span class="sr">新增：</span>${esc(x.t)}</ins></span></div>`;
+    const m = midDiff(x.a, x.b);
+    return `<div class="dl mod"><span class="dm" aria-hidden="true">～</span><span>${esc(m.pre)}${m.om ? `<del><span class="sr">原為：</span>${esc(m.om)}</del>` : ''}${m.nm ? `<ins><span class="sr">改為：</span>${esc(m.nm)}</ins>` : ''}${esc(m.suf)}</span></div>`;
+  }).join('');
+}
+// 一筆紀錄的各欄位：摘要文字＋細節
+function logEntryParts(e){
+  const parts = [];
+  for (const [k, v] of Object.entries((e && e.f) || {})){
+    const fo = fieldOps(k, v);
+    if (fo){
+      const rows = opRows(fo.ops, k !== 'channels'); if (!rows.length) continue;
+      parts.push({k, sum:fieldSummary(k, rows), html:`<div class="cd-f"><b>${esc(CL_NAME[k] || k)}</b>${rowsHTML(rows)}${fo.trunc ? '<span class="hint">內容較長，這筆舊紀錄只比對到前段。</span>' : ''}</div>`});
+    } else if (Array.isArray(v)){
+      parts.push({k, sum:fieldSummary(k, null, v), html:DATE_KEYS.includes(k) ? '' : `<div class="cd-f"><b>${esc(CL_NAME[k] || k)}</b><div class="dl mod"><span class="dm" aria-hidden="true">～</span><span><del><span class="sr">原為：</span>${esc(v[0]) || '（空白）'}</del> → <ins><span class="sr">改為：</span>${esc(v[1]) || '（空白）'}</ins></span></div></div>`});
+    }
+  }
+  return parts;
+}
+const logSummary = e => logEntryParts(e).map(p => p.sum).join('、');
+
+/* 需求內容標示：自動＝設計本人上次查看後企劃的修改；也能手動標出最近一次或指定的一次 */
+function hlAutoEntries(x){
+  if (!S.isOwner || !S.seen || S.demo || !x || x.manual || x.gone || S.drawerId !== x.id || S.drawerSince == null) return [];
+  return (Array.isArray(x.r.changeLog) ? x.r.changeLog : []).filter(e => e && e.by === 'planner' && e.at > S.drawerSince);
+}
+function curLines(r, k){
+  if (k === 'specs'){ const phys = isPhysical(r.category, r.channels); return Array.isArray(r.items) && r.items.length ? [...r.items.map(it => specsText([it], '', phys)), ...toLines(r.specsNote)] : toLines(r.specs); }
+  if (k === 'filePaths') return asList(r.filePaths, r.filePath);
+  if (k === 'refLinks') return asList(r.refLinks, r.refLink);
+  return toLines(fullText(r[k]));
+}
+function hlFor(x){
+  const none = {H:{}, n:0, list:[], mode:'none'};
+  if (!x || x.manual || x.gone || S.demo) return none;
+  const L = (Array.isArray(x.r.changeLog) ? x.r.changeLog : []).filter(Boolean); if (!L.length) return none;
+  const h = S.hl || {}; let list, mode;
+  if (h.mode === 'off'){ list = []; mode = 'off'; }
+  else if (h.mode === 'at'){ list = L.filter(e => e.at === h.at); mode = 'at'; }
+  else if (h.mode === 'last'){ list = [L[L.length - 1]]; mode = 'last'; }
+  else { list = hlAutoEntries(x); mode = list.length ? 'auto' : 'none'; }
+  // 依時間合併：哪些行是新加或改過的（記下修改前）、哪些行被刪除、單一欄位原本的值
+  const acc = {};
+  for (const e of list) for (const [k, v] of Object.entries(e.f || {})){
+    const fo = fieldOps(k, v);
+    if (!fo){ if (Array.isArray(v) && !acc[k]) acc[k] = {was:v[0]}; continue; }
+    const a = acc[k] = acc[k] || {added:new Map(), removed:new Set()};
+    for (const row of opRows(fo.ops, k !== 'channels')){
+      if (row.k === 'add'){ if (a.removed.has(row.t)) a.removed.delete(row.t); else a.added.set(row.t, null); }
+      else if (row.k === 'del'){ if (a.added.has(row.t)) a.added.delete(row.t); else a.removed.add(row.t); }
+      else if (row.k === 'mod'){ const was = a.added.has(row.a) ? a.added.get(row.a) : row.a; a.added.delete(row.a); a.added.set(row.b, was); }
+    }
+  }
+  const H = {}; let n = 0;
+  for (const [k, a] of Object.entries(acc)){
+    if (a.added){
+      const cs = new Set(curLines(x.r, k).map(t => clip(t, 200)));
+      const added = new Map([...a.added].filter(([t]) => cs.has(t))); const gone = [...a.removed].filter(t => !cs.has(t));
+      if (added.size || gone.length){ H[k] = {added, gone}; n += added.size + gone.length; }
+    } else if (fullText(x.r[k]).trim() !== String(a.was ?? '').trim()){ H[k] = {was:a.was}; n++; }
+  }
+  return {H, n, list, mode};
+}
+const hlState = (hs, t) => { if (!hs || !hs.added) return undefined; const k = clip(String(t ?? '').trim(), 200); return hs.added.has(k) ? hs.added.get(k) : undefined; };
+const wasHTML = (was, now) => { const m = midDiff(String(was), String(now)); return esc(m.pre) + (m.om ? `<del>${esc(m.om)}</del>` : '') + esc(m.suf); };
+const goneHTML = (hs, label) => hs && hs.gone && hs.gone.length ? `<div class="hl-gone"><span>${label}</span>${hs.gone.map(t => `<del>${esc(t)}</del>`).join('')}</div>` : '';
+function linesHL(text, hs, noGone){
+  return `<div class="pre-ls">${String(text || '').split('\n').map(l => {
+    const s = l.trim() ? hlState(hs, l) : undefined;
+    if (s === undefined) return `<div>${esc(l) || '<br>'}</div>`;
+    return `<div><mark class="hl">${esc(l)}</mark>${s ? ` <small class="hl-was">修改前：${wasHTML(s, l.trim())}</small>` : ''}</div>`;
+  }).join('')}</div>${noGone ? '' : goneHTML(hs, '已刪除')}`;
+}
+function hlBarHTML(x, HL){
+  if (!x || x.manual || x.gone || S.demo || !(Array.isArray(x.r.changeLog) && x.r.changeLog.length)) return '';
+  if (HL.n){
+    const lbl = HL.mode === 'auto' ? `企劃在你上次查看後修改了 ${HL.n} 處，已用底色標出`
+      : HL.mode === 'at' ? `已標出 ${showDT(HL.list[0].at)} 的修改（${HL.n} 處）` : `已標出最近一次修改（${HL.n} 處）`;
+    return `<div class="hlbar on" role="status"><span>${esc(lbl)}</span><button type="button" class="linkbtn" data-act="hl-off">取消標示</button></div>`;
+  }
+  if (HL.mode === 'at' || HL.mode === 'last') return `<div class="hlbar on" role="status"><span>這次修改的內容之後又改過，目前的內容沒有可標示的地方。</span><button type="button" class="linkbtn" data-act="hl-off">關閉</button></div>`;
+  return `<div class="hlbar"><button type="button" class="linkbtn" data-act="hl-last">標出最近一次修改</button></div>`;
+}
 function diffReq(r, upd){
   const f = {};
   for (const [k] of CL_FIELDS){
@@ -2117,8 +2327,9 @@ function diffReq(r, upd){
     // 規格用同一套格式重新產生再比較，避免舊資料的文字格式不同被誤判成變更
     const before = k === 'filePaths' ? asList(r.filePaths, r.filePath) : k === 'refLinks' ? asList(r.refLinks, r.refLink)
       : k === 'specs' && Array.isArray(r.items) ? specsText(cleanItems(r.items), r.specsNote || '', isPhysical(r.category, upd.channels || r.channels)) : r[k];
-    const a = clStore(k, before), b = clStore(k, upd[k]);
-    if (a.trim() !== b.trim()) f[k] = [a, b];
+    // 用完整內容比對（不截斷），多行欄位只存變動的行
+    if (LINE_KEYS.includes(k)){ const l = lineOps(k, toLines(fullText(before)), toLines(fullText(upd[k]))); if (l.length) f[k] = {l}; }
+    else { const a = fullText(before).trim(), b = fullText(upd[k]).trim(); if (a !== b) f[k] = [clip(a, 300), clip(b, 300)]; }
   }
   return f;
 }
@@ -2132,10 +2343,20 @@ function dateUrgPatch(r, brief, due){
   if (li && li.urg === 'super' && r.urgency !== 'super') o.approved = false;
   return o;
 }
-function changeLogHTML(r){
-  const L = Array.isArray(r.changeLog) ? r.changeLog : []; if (!L.length) return '';
+function changeLogHTML(x){
+  const r = x.r; const L = (Array.isArray(r.changeLog) ? r.changeLog : []).filter(Boolean); if (!L.length) return '';
   const who = e => e.by === 'owner' ? '設計' : '企劃';
-  const item = e => `<li><span class="cl-h">${esc(showDT(e.at))} · ${who(e)}${e.kind === 'req' ? ' · 套用企劃提出的變更' : ''}${e.reason && e.kind !== 'req' ? ' · ' + esc(REASON_ZH[e.reason] || '') : ''}${S.isOwner && e.count ? ' · 計入需求變更' : ''}</span>${e.note ? `<span class="cl-f">「${esc(e.note)}」</span>` : ''}${Object.entries(e.f || {}).map(([k, v]) => `<span class="cl-f"><b>${esc(CL_NAME[k] || k)}</b>：${esc(clShow(k, v[0])) || '（空白）'} → ${esc(clShow(k, v[1])) || '（空白）'}</span>`).join('')}</li>`;
+  const unseen = new Set(hlAutoEntries(x).map(e => e.at)); const last = L[L.length - 1];
+  const item = e => {
+    const parts = logEntryParts(e);
+    const sum = parts.map(p => p.sum).join('、') || (e.note ? `「${clip(e.note, 40)}」` : '');
+    const head = `<span class="cl-h">${esc(showDT(e.at))} · ${who(e)}${e.kind === 'req' ? ' · 套用企劃提出的變更' : ''}${e.reason && e.kind !== 'req' ? ' · ' + esc(REASON_ZH[e.reason] || '') : ''}${S.isOwner && e.count ? ' · 計入需求變更' : ''}${unseen.has(e.at) ? ' <span class="tag warn">新</span>' : ''}</span>${sum ? `<span class="cl-s">${esc(sum)}</span>` : ''}`;
+    const detail = parts.map(p => p.html).join('') + (e.note ? `<p class="cl-note">企劃提出：「${esc(e.note)}」</p>` : '');
+    if (!detail) return `<li>${head}</li>`;
+    const key = x.id + '|' + e.at; const open = S.clOpen[key] ?? (e === last || unseen.has(e.at));
+    const mark = parts.some(p => p.html) ? `<button type="button" class="linkbtn" data-act="hl-at" data-at="${esc(e.at)}">在需求內容標出這次修改</button>` : '';
+    return `<li><details class="cl-e" data-k="${esc(key)}" ${open ? 'open' : ''}><summary>${head}</summary><div class="cl-d">${detail}${mark}</div></details></li>`;
+  };
   return `<section class="dw-sec"><h4>修改紀錄 <span class="muted" style="font-size:12px;font-weight:500">${L.length} 筆</span></h4><ul class="plain chlog">${[...L].reverse().map(item).join('')}</ul></section>`;
 }
 const CR_ST = {pending:['待設計確認','tag warn'], accepted:['已套用','tag'], rejected:['設計未套用','tag']};
@@ -2204,7 +2425,7 @@ function reqEvents(id, r){
   if (!r || S.demo) return [];
   const ev = [];
   if (r.createdAt && !(S.uid && r.createdBy === S.uid)) ev.push({k:'new', at:r.createdAt});
-  for (const e of (Array.isArray(r.changeLog) ? r.changeLog : [])) if (e && e.by === 'planner' && e.at) ev.push({k:'edit', at:e.at, f:Object.keys(e.f || {})});
+  for (const e of (Array.isArray(r.changeLog) ? r.changeLog : [])) if (e && e.by === 'planner' && e.at) ev.push({k:'edit', at:e.at, f:Object.keys(e.f || {}), s:logSummary(e)});
   for (const c of (Array.isArray(r.changeReqs) ? r.changeReqs : [])) if (c && c.at) ev.push({k:'req', at:c.at, text:c.text, st:c.st});
   if (r.withdrawn && r.withdrawnAt) ev.push({k:'wd', at:r.withdrawnAt});
   if (num(r.rating) && r.ratedAt) ev.push({k:'rate', at:r.ratedAt, n:num(r.rating)});
@@ -2250,7 +2471,7 @@ function agoText(iso){
 function bellItemHTML(e){
   const r = e.r; const title = esc(r.title || r.no || e.id);
   const head = e.k === 'rate' ? `交件評分 ${'★'.repeat(e.n)}：${title}` : `${EV_TXT[e.k]}：${title}`;
-  const meta = e.k === 'edit' ? `改了${esc(e.f.map(k => CL_NAME[k] || k).join('、')) || '內容'}`
+  const meta = e.k === 'edit' ? esc(clip(e.s || '修改了內容', 60))
     : e.k === 'req' ? `「${esc(clip(e.text, 40))}」${e.st === 'pending' ? ' · 待你確認' : e.st === 'accepted' ? ' · 已套用' : ' · 未套用'}`
     : esc([r.planner, CAT[r.category]?.zh].filter(Boolean).join(' · '));
   return `<button type="button" class="bp-i${e.un ? ' un' : ''}" data-act="bell-go" data-id="${esc(e.id)}"><span class="d"></span><span class="bp-t">${head}</span><span class="bp-m"><span class="mono">${esc(r.no || e.id)}</span>${meta ? ' · ' + meta : ''} · ${esc(agoText(e.at))}</span></button>`;
@@ -2272,6 +2493,7 @@ function toggleBell(open){ S.bellOpen = open == null ? !S.bellOpen : !!open; ren
 /* ---------------- DRAWER ---------------- */
 function openDrawer(id, mode='view'){
   S.drawerId = id; S.drawerMode = mode; S.drawerDirty = false; S.armedDelete = false; S.pendingAdj = []; S.loadEdit = false;
+  S.hl = null; S.drawerSince = id && S.isOwner && S.seen ? seenAt(id) : null;
   if (id && S.isOwner) markSeen(id);
   $('#scrim').hidden = false; $('#drawer').hidden = false; document.body.style.overflow = 'hidden';
   renderDrawer();
@@ -2284,23 +2506,27 @@ function closeDrawer(){
 function findRow(id){ return allRows(true).find(x => x.id === id) || null; }
 function detailHTML(x){
   const r = x.r; const li = r.leadDays != null ? `D+${num(r.leadDays)}` : '';
-  const link = safeUrl(r.refLink);
-  return `<dl class="kv">
+  const HL = hlFor(x); const H = HL.H;
+  const hv = (k, html, show) => { if (!(H[k] && 'was' in H[k])) return html; const w = show ? show(H[k].was) : H[k].was; return `<mark class="hl">${html || '—'}</mark> <small class="hl-was">修改前 ${esc(w) || '（空白）'}</small>`; };
+  const od = origDue(r); const showOd = od && od !== r.dueDate && !(H.dueDate && H.dueDate.was === od);
+  const hc = H.channels; const paths = asList(r.filePaths, r.filePath), links = asList(r.refLinks, r.refLink);
+  return `${hlBarHTML(x, HL)}<dl class="kv">
+    ${H.title ? `<dt>名稱</dt><dd>${hv('title', esc(r.title))}</dd>` : ''}
     <dt>編號</dt><dd class="mono">${esc(r.no || x.id)}${r.appended ? ' <span class="tag">追加製作物</span>' : ''}</dd>
     <dt>負責企劃</dt><dd>${esc(r.planner) || '—'}</dd>
     ${r.company ? `<dt>業務單位</dt><dd>${esc(r.company)}</dd>` : ''}
     ${r.proposal ? `<dt>申議書編號</dt><dd>${esc(r.proposal)}</dd>` : ''}
     <dt>需求類別</dt><dd>${esc(CAT[r.category]?.zh || '—')}　<span class="muted">數量 ${num(r.qty, 1)} ${esc(CAT[r.category]?.unit || '件')}</span></dd>
-    <dt>版位</dt><dd>${esc((r.channels || []).join('、')) || '—'}</dd>
+    <dt>版位</dt><dd>${(r.channels || []).map(c => hlState(hc, c) !== undefined ? `<mark class="hl">${esc(c)}</mark>` : esc(c)).join('、') || '—'}${goneHTML(hc, '已移除')}</dd>
     <dt>等級</dt><dd>${urgPill(r.urgency)} <span class="mono muted">${li}</span> ${r.offSchedule ? '<span class="tag warn">插件</span>' : ''} ${r.backfill ? '<span class="tag">補填單</span>' : ''} ${r.urgency === 'super' && r.approved ? `<span class="tag">已取得同意</span>` : ''}</dd>
-    <dt>資料提供日</dt><dd>${esc(showD(r.briefDate))}</dd>
-    <dt>完稿日</dt><dd>${esc(showD(r.dueDate))}${origDue(r) && origDue(r) !== r.dueDate ? `　<span class="muted">原訂 ${esc(showD(origDue(r)))}</span>` : ''}</dd>
-    ${r.launchDate ? `<dt>上線／活動日</dt><dd>${esc(showD(r.launchDate))}</dd>` : ''}
+    <dt>資料提供日</dt><dd>${hv('briefDate', esc(showD(r.briefDate)), showD)}</dd>
+    <dt>完稿日</dt><dd>${hv('dueDate', esc(showD(r.dueDate)), showD)}${showOd ? `　<span class="muted">原訂 ${esc(showD(od))}</span>` : ''}</dd>
+    ${r.launchDate || H.launchDate ? `<dt>上線／活動日</dt><dd>${hv('launchDate', esc(showD(r.launchDate)), showD) || '—'}</dd>` : ''}
     <dt>送單時間</dt><dd>${esc(showDT(r.createdAt))}${countChanges(r) ? `　<span class="muted">需求變更 ${countChanges(r)} 次</span>` : ''}</dd>
-    <dt>設計需求明細</dt><dd>${itemsViewHTML(r)}</dd>
-    ${asList(r.filePaths, r.filePath).length ? `<dt>檔案路徑</dt><dd>${linkListHTML(asList(r.filePaths, r.filePath))}</dd>` : ''}
-    ${asList(r.refLinks, r.refLink).length ? `<dt>參考連結</dt><dd>${linkListHTML(asList(r.refLinks, r.refLink))}</dd>` : ''}
-    ${r.notes ? `<dt>備註</dt><dd class="pre">${esc(r.notes)}</dd>` : ''}
+    <dt>設計需求明細</dt><dd>${itemsViewHTML(r, H.specs)}</dd>
+    ${paths.length || H.filePaths ? `<dt>檔案路徑</dt><dd>${linkListHTML(paths, H.filePaths)}</dd>` : ''}
+    ${links.length || H.refLinks ? `<dt>參考連結</dt><dd>${linkListHTML(links, H.refLinks)}</dd>` : ''}
+    ${r.notes || H.notes ? (H.notes ? `<dt>備註</dt><dd>${linesHL(r.notes, H.notes)}</dd>` : `<dt>備註</dt><dd class="pre">${esc(r.notes)}</dd>`) : ''}
   </dl>`;
 }
 function progressHTML(x){
@@ -2346,14 +2572,14 @@ function viewerDrawer(x){
   }
   const notMine = !mine && isActive(x.status) && !x.busy && !S.isManager && !S.readOnly && S.canWrite !== false;
   return `<section class="dw-sec"><h4>製作進度</h4>${progressHTML(x)}</section>
-    <section class="dw-sec"><h4>需求內容</h4>${detailHTML(x)}</section>
+    <section class="dw-sec" id="dw-content"><h4>需求內容</h4>${detailHTML(x)}</section>
     ${mine ? creqViewerHTML(x, started) : ''}
     ${projectHTML(x)}
     ${rate}
     ${canEditReq && S.creqOpen !== x.id ? `<div class="dw-actions"><button class="btn" data-act="edit-req">${started ? '補充檔案或備註' : '修改需求'}</button>${started ? '<button class="btn" data-act="creq-open">提出變更</button>' : ''}${x.status === 'Open' ? `<button class="btn danger ${S.armedDelete ? 'armed' : ''}" data-act="withdraw">${S.armedDelete ? '確定撤回？再按一次' : '撤回需求'}</button>` : ''}</div>
       <p class="hint">${started ? '設計已開始製作，製作內容與日期改為鎖定：要修改請按「提出變更」，設計確認後套用；要加做新的製作物，請用「追加製作物」。檔案路徑、參考連結與備註仍可隨時補充。' : '設計開始製作前都可以直接修改。開始製作後，製作內容與日期會鎖定，改用「提出變更」。'}</p>` : ''}
     ${notMine ? '<p class="hint">這張需求不是從這個瀏覽器送出的，所以無法在這裡修改。需要修改請聯絡設計窗口。</p>' : ''}
-    ${changeLogHTML(x.r)}`;
+    ${changeLogHTML(x)}`;
 }
 function editMode(x){ return S.isOwner ? 'owner' : (x.status === 'Open' ? 'full' : 'limited'); }
 function editDrawer(x){
@@ -2453,8 +2679,8 @@ function ownerDrawer(x){
       <button type="button" class="btn danger ${S.armedDelete ? 'armed' : ''}" data-act="delete">${S.armedDelete ? '確定刪除？再按一次' : '刪除這張需求'}</button></div>
   </form>
   <!--LOADCARD-->
-  <section class="dw-sec"><div class="dw-h4row"><h4>需求內容</h4>${x.gone ? '' : '<button type="button" class="btn sm" data-act="owner-edit">修改需求內容</button>'}</div>${detailHTML(x)}</section>
-  ${changeLogHTML(r)}
+  <section class="dw-sec" id="dw-content"><div class="dw-h4row"><h4>需求內容</h4>${x.gone ? '' : '<button type="button" class="btn sm" data-act="owner-edit">修改需求內容</button>'}</div>${detailHTML(x)}</section>
+  ${changeLogHTML(x)}
   ${projectHTML(x)}`;
 }
 function moreHTML(id, list, filled, inner){
@@ -3861,6 +4087,12 @@ document.addEventListener('click', ev => {
   else if (act === 'bell'){ toggleBell(); }
   else if (act === 'bell-all'){ if (S.seen && S.db && !S.demo){ writeSeen({bellAll:new Date().toISOString()}); renderNav(); if (S.view === 'desk') renderDesk(); } }
   else if (act === 'bell-go'){ toggleBell(false); openDrawer(a.dataset.id); }
+  else if (act === 'hl-off'){ S.hl = {mode:'off'}; renderDrawer(); }
+  else if (act === 'hl-last' || act === 'hl-at'){
+    S.hl = act === 'hl-at' ? {mode:'at', at:a.dataset.at} : {mode:'last'}; renderDrawer();
+    const c = $('#dw-content'), d = $('#drawer'), h = d && d.querySelector('.dw-head');
+    if (c && d) d.scrollTo({top: Math.max(0, c.getBoundingClientRect().top - d.getBoundingClientRect().top + d.scrollTop - (h ? h.offsetHeight : 0) - 8), behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }
   else if (act === 'hist-all'){ loadHist(''); renderCurrent(); }
   else if (act === 'hist-retry'){ S.histFail = false; renderCurrent(); }
   else if (act === 'rescope-ok'){ writeLoad(a.dataset.id, {}).then(ok => { if (ok){ toast('已確認工時不用調整'); renderCurrent(); } }); }
@@ -3970,7 +4202,7 @@ document.addEventListener('keydown', ev => {
   if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.row[data-act="open"]')){ ev.preventDefault(); openDrawer(ev.target.dataset.id); }
 });
 $('#scrim').addEventListener('click', closeDrawer);
-document.addEventListener('toggle', ev => { const id = ev.target && ev.target.id; if (id === 'cap-conf') S.capConfOpen = ev.target.open; else if (id === 'cap-fine') S.capFineOpen = ev.target.open; else if (id === 'own-more' || id === 'man-more') S.moreOpen = ev.target.open; }, true);
+document.addEventListener('toggle', ev => { const id = ev.target && ev.target.id; if (id === 'cap-conf') S.capConfOpen = ev.target.open; else if (id === 'cap-fine') S.capFineOpen = ev.target.open; else if (id === 'own-more' || id === 'man-more') S.moreOpen = ev.target.open; else if (ev.target.classList && ev.target.classList.contains('cl-e') && ev.target.dataset.k) S.clOpen[ev.target.dataset.k] = ev.target.open; }, true);
 // chart tooltip
 const tip = $('#tip');
 document.addEventListener('pointermove', ev => {
