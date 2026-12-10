@@ -143,6 +143,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .cat-wrap>.cats.picked{flex:0 1 320px}
 .cats.picked{grid-template-columns:1fr}
 .cats.picked .cat:not(:has(input:checked)){display:none}
+.b-body{display:grid;gap:16px}
+.b-spec{display:grid;gap:16px}
+.b-more{justify-self:start}
+.b-qty-f input{width:120px}
 .blk-foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--ink-2)}
 .blk-foot .js-sum{font-size:16px;color:var(--ink)}
 .add-blk{justify-self:start;border-style:dashed}
@@ -775,6 +779,30 @@ const CATS = [
   {k:'other',   zh:'其他',         desc:'不在以上類別的需求', unit:'件'},
 ];
 const CAT = Object.fromEntries(CATS.map(c => [c.k, c]));
+/* 各類別要填的欄位。要調整必填／選填只改這張表。
+   ch：版位 req＝必選、opt＝選填、none＝不顯示、auto＝固定帶「實體輸出」
+   rows：有寫＝圖片類，逐筆規格必填（列出的欄位），數量由各筆加總；沒寫＝以「需求說明」為主，規格選填、數量另外填
+   ask：「需求說明」的提示文字 */
+const IMG_COLS = ['name','size','qty'];
+const CAT_FORM = {
+  web:     {ch:'opt',  ask:'頁面架構與區塊內容、功能需求、參考網站、上線環境'},
+  webupd:  {ch:'opt',  ask:'要改哪一頁（附網址）、改哪些內容'},
+  ads:     {ch:'req',  rows:IMG_COLS},
+  kv:      {ch:'opt',  ask:'檔期主題、主打商品或訊息、風格方向、預計延伸的版位'},
+  resize:  {ch:'req',  rows:IMG_COLS},
+  motion:  {ch:'req',  rows:IMG_COLS, ask:'秒數、分鏡或腳本、是否需要配樂與字幕'},
+  flow:    {ch:'opt',  ask:'流程步驟或要說明的功能、放在哪裡使用'},
+  tool:    {ch:'opt',  ask:'工具類型、玩法或計算規則、結果怎麼呈現、是否需要串接資料'},
+  retouch: {ch:'opt',  rows:['name','qty']},
+  print:   {ch:'auto', rows:IMG_COLS, ask:'紙材、加工、單雙面、共通的文字內容'},
+  slides:  {ch:'none', ask:'使用場合、預估頁數、比例（16:9 或 4:3）、是否沿用既有範本'},
+  internal:{ch:'none', ask:'要做什麼、給誰用、希望解決的問題'},
+  other:   {ch:'opt',  ask:'要做什麼、用在哪裡、希望的成品形式'},
+};
+const catForm = k => CAT_FORM[k] || CAT_FORM.other;
+const byRows = k => !!catForm(k).rows;          // 數量是否由規格列加總
+const rowCols = k => catForm(k).rows || ['name'];
+const qtyOf = v => Math.max(1, Math.round(num(v, 1)) || 1);
 const CHANNELS = ['官網','APP','META 廣告','GDN','IG','FB','LINE','電子看板','異業版位','實體輸出','其他'];
 // 版位選項：可在「設定」維護（settings.channels），沒設定時用內建清單
 function getChannels(){ const c = S.settings && S.settings.channels; return Array.isArray(c) && c.length ? c : CHANNELS; }
@@ -1015,7 +1043,7 @@ function autoPoints(r, k){
 }
 const pointsOf = (r, k) => (k && k.points !== null && k.points !== undefined && k.points !== '') ? num(k.points) : autoPoints(r, k);
 /* 版本檢查：設計的頁面記下目前版本；別人的頁面太舊時提示重新整理並暫停寫入 */
-const APP_VER = 43;
+const APP_VER = 44;
 function checkVersion(){
   const raw = S.settingsRaw || {}; const mv = num(raw.minVer);
   const old = mv > APP_VER;
@@ -1140,19 +1168,52 @@ function blockHTML(d){
     <div class="field"><span class="lbl req">需求類別</span>
       <div class="cat-wrap"><div class="cats${cat ? ' picked' : ''}" role="radiogroup" aria-label="需求類別">${CATS.filter(c => !c.ownerOnly).map(c => `<label class="cat"><input type="radio" class="b-cat" name="f${bid}-cat" value="${c.k}" ${c.k === cat ? 'checked' : ''}><b>${esc(c.zh)}</b><small>${esc(c.desc)}</small></label>`).join('')}</div><button type="button" class="btn sm" data-act="blk-cat" ${cat ? '' : 'hidden'}>更換類別</button></div>
       <span class="err" data-err="b${bid}.category" hidden></span></div>
-    <div class="field"><span class="lbl req">使用區域／版位</span><div class="chips b-chips">${chipsHTML('f' + bid, d.channels || [])}</div><span class="err" data-err="b${bid}.channels" hidden></span></div>
-    <div class="field"><span class="lbl">常用尺寸快速帶入</span><div class="pgroups js-presets"></div></div>
-    <div class="field"><span class="lbl req">設計需求明細</span>
-      <span class="hint">一筆一個規格。點上方尺寸會自動帶入；不在清單裡的直接輸入。版位、尺寸、數量必填，備註可留空；尺寸沒有固定可填「不限」或「待確認」。在最後一格按 Enter 會新增一筆。</span>
-      ${itemsEditorHTML('f' + bid, Array.isArray(d.items) && d.items.length ? d.items : null)}
-      <span class="err" data-err="b${bid}.specs" hidden></span></div>
-    <div class="field"><label for="f${bid}-note">其他說明</label><textarea id="f${bid}-note" class="b-note" rows="2" placeholder="選填：共通的文字內容、風格方向、特殊需求">${esc(d.specsNote || '')}</textarea></div>
-    <div class="blk-foot"><span>數量合計 <b class="js-sum">1</b> <span class="js-unit">件</span></span><span class="js-bdue"></span><button type="button" class="btn sm" data-act="blk-dates">${own ? '改回同專案日期' : '這項另訂日期'}</button></div>
+    <p class="hint b-wait" ${cat ? 'hidden' : ''}>選好需求類別後，會帶出這類需求要填的欄位。</p>
+    <div class="b-body" ${cat ? '' : 'hidden'}>
+      <div class="field b-ch-f"><span class="lbl js-ch-l">使用區域／版位</span><div class="chips b-chips">${chipsHTML('f' + bid, d.channels || [])}</div><span class="err" data-err="b${bid}.channels" hidden></span></div>
+      <button type="button" class="btn sm b-more" data-act="blk-spec" hidden>＋ 加上圖片尺寸規格（選填）</button>
+      <div class="b-spec" ${d.specOpen ? 'data-open="1"' : ''}>
+        <div class="field b-pre-f"><span class="lbl">常用尺寸快速帶入</span><div class="pgroups js-presets"></div></div>
+        <div class="field"><span class="lbl js-spec-l">設計需求明細</span>
+          <span class="hint js-spec-h"></span>
+          ${itemsEditorHTML('f' + bid, Array.isArray(d.items) && d.items.length ? d.items : null)}
+          <span class="err" data-err="b${bid}.specs" hidden></span></div>
+      </div>
+      <div class="field b-note-f"><label class="js-note-l" for="f${bid}-note">其他說明</label><textarea id="f${bid}-note" class="b-note" rows="2">${esc(d.specsNote || '')}</textarea><span class="err" data-err="b${bid}.note" hidden></span></div>
+      <div class="field b-qty-f" hidden><label for="f${bid}-qty">數量（<span class="js-qunit">件</span>）</label><input type="number" id="f${bid}-qty" class="b-qty" min="1" step="1" inputmode="numeric" value="${esc(d.qtyInput || '1')}"></div>
+    </div>
+    <div class="blk-foot"><span class="js-total">數量合計 <b class="js-sum">1</b> <span class="js-unit">件</span></span><span class="js-bdue"></span><button type="button" class="btn sm" data-act="blk-dates">${own ? '改回同專案日期' : '這項另訂日期'}</button></div>
     <div class="row2 b-dates" ${own ? '' : 'hidden'}>
       <div class="field"><label for="f${bid}-due">這項的完稿日</label><input type="date" id="f${bid}-due" class="b-due" value="${esc(d.ownDue || '')}"><span class="hint">留空＝同專案完稿日</span></div>
       <div class="field"><label for="f${bid}-launch">這項的上線／活動日</label><input type="date" id="f${bid}-launch" class="b-launch" value="${esc(d.ownLaunch || '')}"><span class="hint">選填，留空＝同專案</span></div>
     </div>
   </div>`;
+}
+// 依需求類別切換這一塊要顯示的欄位、順序與必填標示（已填的內容只是收起，換回類別還在）
+function applyCat(el){
+  const cat = $('.b-cat:checked', el)?.value || '';
+  $('.b-body', el).hidden = !cat; $('.b-wait', el).hidden = !!cat;
+  const F = catForm(cat); const rows = !!F.rows; const body = $('.b-body', el);
+  const chF = $('.b-ch-f', el), noteF = $('.b-note-f', el), qtyF = $('.b-qty-f', el), spec = $('.b-spec', el), more = $('.b-more', el);
+  // 圖片類：版位 → 規格 → 說明；其他：說明 → 數量 → 版位 → 規格（選填）
+  const order = rows ? [chF, more, spec, noteF, qtyF] : [noteF, qtyF, chF, more, spec];
+  if (order.some((n, i) => body.children[i] !== n)) order.forEach(n => body.appendChild(n));
+  chF.hidden = F.ch === 'none' || F.ch === 'auto';
+  $('.js-ch-l', el).classList.toggle('req', F.ch === 'req');
+  $('.b-pre-f', el).hidden = F.ch === 'none';
+  const filled = readItems($('.items', el)).length > 0;
+  const open = rows || filled || !!spec.dataset.open;
+  spec.hidden = !open; more.hidden = open;
+  const sl = $('.js-spec-l', el); sl.textContent = rows ? '設計需求明細' : '圖片尺寸規格（選填）'; sl.classList.toggle('req', rows);
+  $('.js-spec-h', el).textContent = !rows ? '有固定尺寸的圖才需要填：填項目名稱即可，尺寸與數量可留空。這裡的數量不會改到上面的數量。'
+    : rowCols(cat).includes('size') ? '一筆一個規格。點常用尺寸會自動帶入；不在清單裡的直接輸入。項目、尺寸、數量必填，備註可留空；尺寸沒有固定可填「不限」或「待確認」。在最後一格按 Enter 會新增一筆。'
+    : '一筆一類圖。項目和數量必填，尺寸有指定再填。在最後一格按 Enter 會新增一筆。';
+  $$('.it-head [data-col]', el).forEach(h => h.classList.toggle('req', rows && rowCols(cat).includes(h.dataset.col)));
+  const nl = $('.js-note-l', el); nl.textContent = rows ? '其他說明' : '需求說明'; nl.classList.toggle('req', !rows);
+  const note = $('.b-note', el); note.rows = rows ? 2 : 4;
+  note.placeholder = rows ? `選填：${F.ask || '共通的文字內容、風格方向、特殊需求'}` : `${F.ask || ''}`;
+  qtyF.hidden = rows; $('.js-total', el).hidden = !rows;
+  $('.js-qunit', el).textContent = CAT[cat]?.unit || '件';
 }
 function formHTML(){
   return `
@@ -1212,10 +1273,11 @@ function formHTML(){
 function readBlock(el, f){
   const v = sel => ($(sel, el)?.value ?? '').trim();
   const category = $('.b-cat:checked', el)?.value || '';
-  const channels = $$('.b-chips input:checked', el).map(i => i.value);
-  const items = readItems($('.items', el)); const specsNote = v('.b-note');
+  const chMode = catForm(category).ch;
+  const channels = chMode === 'none' ? [] : chMode === 'auto' ? ['實體輸出'] : $$('.b-chips input:checked', el).map(i => i.value);
+  const items = readItems($('.items', el)); const specsNote = v('.b-note'); const qtyInput = v('.b-qty');
   const ownDue = v('.b-due'), ownLaunch = v('.b-launch');
-  return {bid:el.dataset.bid, category, channels, items, specsNote, specs:specsText(items, specsNote, isPhysical(category, channels)), qty:itemsTotal(items),
+  return {bid:el.dataset.bid, category, channels, items, specsNote, specs:specsText(items, specsNote, isPhysical(category, channels)), qty:byRows(category) ? itemsTotal(items) : qtyOf(qtyInput), qtyInput, specOpen:!!$('.b-spec', el)?.dataset.open,
     ownDue, ownLaunch, dueDate:ownDue || f.dueDate || '', launchDate:ownLaunch || f.launchDate || ''};
 }
 function readForm(){
@@ -1239,6 +1301,7 @@ function syncBlocks(){
   formBlocks().forEach((el, i) => {
     $('.blk-n', el).textContent = `製作物 ${i + 1}`;
     const c = $('.b-cat:checked', el)?.value; $('.blk-cat', el).textContent = c ? (CAT[c]?.zh || '') : '尚未選類別';
+    applyCat(el);
   });
   renderPresets(); updateSizeHints();
 }
@@ -1350,9 +1413,12 @@ function validate(f){
   f.blocks.forEach((b, i) => {
     const P = multi ? `製作物 ${i + 1}：` : ''; const k = 'b' + b.bid + '.';
     if (!b.category) e[k + 'category'] = P + '請選擇需求類別';
-    if (!b.channels.length) e[k + 'channels'] = P + '請至少選一個版位';
-    if (!b.specs) e[k + 'specs'] = P + '請至少填一筆規格，或在「其他說明」描述需求';
-    else { const g = itemGaps(b.items || []); if (g.length) e[k + 'specs'] = P + '規格請填完整：' + itemGapMsg(g); }
+    if (!b.category) return;
+    if (catForm(b.category).ch === 'req' && !b.channels.length) e[k + 'channels'] = P + '請至少選一個版位';
+    if (!b.specs){
+      if (byRows(b.category)) e[k + 'specs'] = P + '請至少填一筆規格，或在「其他說明」描述需求';
+      else e[k + 'note'] = P + '請填寫需求說明';
+    } else { const g = itemGaps(b.items || [], rowCols(b.category)); if (g.length) e[k + 'specs'] = P + '規格請填完整：' + itemGapMsg(g); }
   });
   const sup = f.blocks.some(b => { const li = leadInfo(f.briefDate, b.dueDate); return li && li.urg === 'super' && !li.backfill; });
   if (sup && !f.approved) e.approve = `特急件需勾選已取得 ${S.settings.approver || '主管'} 同意`;
@@ -1364,9 +1430,10 @@ function showErrors(e){
   $$('[data-err]', sec).forEach(el => { const m = e[el.dataset.err]; el.hidden = !m; el.textContent = m || ''; });
   formBlocks().forEach(el => {
     const k = 'b' + el.dataset.bid + '.'; const box = $('.items', el); const bad = !!e[k + 'specs'];
-    const its = readItems(box);
-    if (its.length) markItemGaps(box, bad ? its : its.map(() => ({name:1, size:1, qty:1})));
+    const its = readItems(box); const cat = $('.b-cat:checked', el)?.value || '';
+    if (its.length) markItemGaps(box, bad ? its : its.map(() => ({name:1, size:1, qty:1})), rowCols(cat));
     else { const fi = $('.it-name', box); if (fi) fi.setAttribute('aria-invalid', String(bad)); }
+    $('.b-note', el).setAttribute('aria-invalid', String(!!e[k + 'note']));
     $('.cats', el).classList.toggle('invalid', !!e[k + 'category']);
     $('.b-chips', el).classList.toggle('invalid', !!e[k + 'channels']);
   });
@@ -1720,7 +1787,7 @@ function refreshItemNames(){
 function renderPresets(only){
   for (const el of (only ? [only] : formBlocks())){
     const box = $('.js-presets', el); if (!box) continue;
-    const chosen = $$('.b-chips input:checked', el).map(i => i.value);
+    const chosen = catForm($('.b-cat:checked', el)?.value).ch === 'auto' ? ['實體輸出'] : $$('.b-chips input:checked', el).map(i => i.value);
     if (!chosen.length){ box.innerHTML = `<span class="hint">先選上方的版位，這裡會列出該版位的常用尺寸。</span>`; continue; }
     const seen = new Set(); const groups = []; const none = [];
     for (const ch of chosen){
@@ -1748,7 +1815,7 @@ function itemRowHTML(it){
 function itemsEditorHTML(pfx, items){
   const list = Array.isArray(items) && items.length ? items : [{}];
   return `<div class="items" id="${pfx}-items">
-    <div class="it-head" aria-hidden="true"><span class="req">版位／項目</span><span class="req">尺寸 <span class="muted js-size-h" style="font-weight:400">右側可切換 px／mm</span></span><span class="req">數量</span><span>備註</span><span></span></div>
+    <div class="it-head" aria-hidden="true"><span class="req" data-col="name">版位／項目</span><span class="req" data-col="size">尺寸 <span class="muted js-size-h" style="font-weight:400">右側可切換 px／mm</span></span><span class="req" data-col="qty">數量</span><span>備註</span><span></span></div>
     <div class="it-rows">${list.map(itemRowHTML).join('')}</div>
     <button type="button" class="btn sm" data-act="item-add">＋ 新增一筆規格</button>
   </div>`;
@@ -1817,16 +1884,16 @@ function updateSizeHints(){
   }
   refreshUnits();
 }
-function itemGaps(items){
-  const out = [];
-  items.forEach((it, i) => { const miss = [!it.name && '版位／項目', !it.size && '尺寸', !it.qty && '數量'].filter(Boolean); if (miss.length) out.push({i, miss}); });
+function itemGaps(items, cols = IMG_COLS){
+  const out = []; const zh = {name:'版位／項目', size:'尺寸', qty:'數量'};
+  items.forEach((it, i) => { const miss = cols.filter(c => !it[c]).map(c => zh[c]); if (miss.length) out.push({i, miss}); });
   return out;
 }
-function itemGapMsg(g){ return g.slice(0, 3).map(x => `第 ${x.i + 1} 筆缺${x.miss.join('、')}`).join('；') + (g.length > 3 ? `…等 ${g.length} 筆` : '') + '（尺寸沒有固定可填「不限」或「待確認」）'; }
-function markItemGaps(box, items){
+function itemGapMsg(g){ return g.slice(0, 3).map(x => `第 ${x.i + 1} 筆缺${x.miss.join('、')}`).join('；') + (g.length > 3 ? `…等 ${g.length} 筆` : '') + (g.some(x => x.miss.includes('尺寸')) ? '（尺寸沒有固定可填「不限」或「待確認」）' : ''); }
+function markItemGaps(box, items, cols = IMG_COLS){
   if (!box) return;
   const rows = $$('.it-row', box).filter(r => ['.it-name','.it-size','.it-qty','.it-note'].some(c => $(c, r).value.trim()));
-  rows.forEach((r, i) => { const it = items[i] || {}; $('.it-name', r).setAttribute('aria-invalid', String(!it.name)); $('.it-size', r).setAttribute('aria-invalid', String(!it.size)); $('.it-qty', r).setAttribute('aria-invalid', String(!it.qty)); });
+  rows.forEach((r, i) => { const it = items[i] || {}; for (const c of IMG_COLS) $('.it-' + c, r).setAttribute('aria-invalid', String(cols.includes(c) && !it[c])); });
 }
 function readItems(box){
   if (!box) return [];
@@ -2172,9 +2239,9 @@ async function projSeqFloorAll(pno){
 /* ---------------- 修改紀錄、提出變更 ---------------- */
 // 需求變更次數的新算法從這天起生效：只算設計套用的企劃變更，以及設計以「企劃要求」為原因的修改
 const CHANGE_DEF_FROM = '2026-12-08';
-const CL_FIELDS = [['title','名稱'],['channels','版位'],['specs','製作物與規格'],['briefDate','資料提供日'],['dueDate','完稿日'],['launchDate','上線／活動日'],['filePaths','檔案路徑'],['refLinks','參考連結'],['notes','備註']];
+const CL_FIELDS = [['title','名稱'],['channels','版位'],['specs','製作物與規格'],['qty','數量'],['briefDate','資料提供日'],['dueDate','完稿日'],['launchDate','上線／活動日'],['filePaths','檔案路徑'],['refLinks','參考連結'],['notes','備註']];
 const CL_NAME = Object.fromEntries(CL_FIELDS);
-const SCOPE_KEYS = ['channels','specs'];
+const SCOPE_KEYS = ['channels','specs','qty'];
 const DATE_KEYS = ['briefDate','dueDate','launchDate'];
 const EDIT_REASONS = [['typo','填寫錯誤'],['planner','企劃要求'],['data','資料延遲'],['other','其他']];
 const REASON_ZH = Object.fromEntries(EDIT_REASONS);
@@ -2404,7 +2471,8 @@ function readEditForm(mode){
   const v = id => ($('#' + id)?.value ?? '').trim();
   const o = {filePaths:readLinks($('#e-paths')), refLinks:readLinks($('#e-links')), notes:v('e-notes')};
   if (mode === 'limited') return o;
-  return {title:v('e-title'), channels:$$('#edit-form .chips input:checked').map(i => i.value), spec:[cleanItems(readItems($('#e-items'))), v('e-specs-note')],
+  const cat = $('#edit-form')?.dataset.cat;
+  return {...(byRows(cat) ? {} : {qty:v('e-qty')}), title:v('e-title'), channels:$$('#edit-form .chips input:checked').map(i => i.value), spec:[cleanItems(readItems($('#e-items'))), v('e-specs-note')],
     briefDate:v('e-brief'), dueDate:v('e-due'), launchDate:v('e-launch'), ...o};
 }
 function captureEditBase(x){
@@ -2456,7 +2524,7 @@ function showEditConflict(keys, cur){
 function diffReq(r, upd){
   const f = {};
   for (const [k] of CL_FIELDS){
-    if (!(k in upd)) continue;
+    if (!(k in upd) || (k === 'qty' && byRows(r.category))) continue; // 圖片類的數量變動已反映在規格裡
     // 規格用同一套格式重新產生再比較，避免舊資料的文字格式不同被誤判成變更
     const before = k === 'filePaths' ? asList(r.filePaths, r.filePath) : k === 'refLinks' ? asList(r.refLinks, r.refLink)
       : k === 'specs' && Array.isArray(r.items) ? specsText(cleanItems(r.items), r.specsNote || '', isPhysical(r.category, upd.channels || r.channels)) : r[k];
@@ -2666,13 +2734,14 @@ function detailHTML(x){
     ${r.company ? `<dt>業務單位</dt><dd>${esc(r.company)}</dd>` : ''}
     ${r.proposal ? `<dt>申議書編號</dt><dd>${esc(r.proposal)}</dd>` : ''}
     <dt>需求類別</dt><dd>${esc(CAT[r.category]?.zh || '—')}　<span class="muted">數量 ${num(r.qty, 1)} ${esc(CAT[r.category]?.unit || '件')}</span></dd>
-    <dt>版位</dt><dd>${(r.channels || []).map(c => hlState(hc, c) !== undefined ? `<mark class="hl">${esc(c)}</mark>` : esc(c)).join('、') || '—'}${goneHTML(hc, '已移除')}</dd>
+    ${H.qty && 'was' in H.qty ? `<dt>數量修改</dt><dd>${hv('qty', `${num(r.qty, 1)} ${esc(CAT[r.category]?.unit || '件')}`)}</dd>` : ''}
+    ${(r.channels || []).length || hc || catForm(r.category).ch === 'req' ? `<dt>版位</dt><dd>${(r.channels || []).map(c => hlState(hc, c) !== undefined ? `<mark class="hl">${esc(c)}</mark>` : esc(c)).join('、') || '—'}${goneHTML(hc, '已移除')}</dd>` : ''}
     <dt>等級</dt><dd>${urgPill(r.urgency)} <span class="mono muted">${li}</span> ${r.offSchedule ? '<span class="tag warn">插件</span>' : ''} ${r.backfill ? '<span class="tag">補填單</span>' : ''} ${r.urgency === 'super' && r.approved ? `<span class="tag">已取得同意</span>` : ''}</dd>
     <dt>資料提供日</dt><dd>${hv('briefDate', esc(showD(r.briefDate)), showD)}</dd>
     <dt>完稿日</dt><dd>${hv('dueDate', esc(showD(r.dueDate)), showD)}${showOd ? `　<span class="muted">原訂 ${esc(showD(od))}</span>` : ''}</dd>
     ${r.launchDate || H.launchDate ? `<dt>上線／活動日</dt><dd>${hv('launchDate', esc(showD(r.launchDate)), showD) || '—'}</dd>` : ''}
     <dt>送單時間</dt><dd>${esc(showDT(r.createdAt))}${countChanges(r) ? `　<span class="muted">需求變更 ${countChanges(r)} 次</span>` : ''}</dd>
-    <dt>設計需求明細</dt><dd>${itemsViewHTML(r, H.specs)}</dd>
+    <dt>${byRows(r.category) || (r.items || []).length ? '設計需求明細' : '需求說明'}</dt><dd>${itemsViewHTML(r, H.specs)}</dd>
     ${paths.length || H.filePaths ? `<dt>檔案路徑</dt><dd>${linkListHTML(paths, H.filePaths)}</dd>` : ''}
     ${links.length || H.refLinks ? `<dt>參考連結</dt><dd>${linkListHTML(links, H.refLinks)}</dd>` : ''}
     ${r.notes || H.notes ? (H.notes ? `<dt>備註</dt><dd>${linesHL(r.notes, H.notes)}</dd>` : `<dt>備註</dt><dd class="pre">${esc(r.notes)}</dd>`) : ''}
@@ -2746,11 +2815,18 @@ function editDrawer(x){
   </form>`;
   if (mode === 'limited') return `<form class="dw-sec" id="edit-form" data-mode="limited" novalidate>
     <div class="notice info"><b>設計已開始製作</b><span>這裡只能補充檔案路徑、參考連結與備註。要修改製作內容或日期，請按「提出變更」；要加做新的製作物，請用「追加製作物」。</span></div>${tail}`;
-  return `<form class="dw-sec" id="edit-form" data-mode="${mode}" data-req="${esc(fromReq)}" novalidate>
+  const F = catForm(r.category); const rows = !!F.rows;
+  const extra = (r.channels || []).filter(c => !getChannels().includes(c));
+  const chHide = F.ch === 'none' && !(r.channels || []).length;
+  const note = `<div class="field"><label${rows ? '' : ' class="req"'} for="e-specs-note">${rows ? '其他說明' : '需求說明'}</label><textarea id="e-specs-note" rows="3" placeholder="${esc(F.ask || '')}">${esc(Array.isArray(r.items) ? (r.specsNote || '') : (r.specs || ''))}</textarea></div>`;
+  const qty = rows ? '' : `<div class="field b-qty-f"><label for="e-qty">數量（${esc(CAT[r.category]?.unit || '件')}）</label><input type="number" id="e-qty" min="1" step="1" inputmode="numeric" value="${num(r.qty, 1)}"></div>`;
+  const ch = `<div class="field" ${chHide ? 'hidden' : ''}><span class="lbl${F.ch === 'req' ? ' req' : ''}">使用區域／版位</span><div class="chips">${chipsHTML('e', r.channels)}${extra.map((c, i) => `<label class="chip"><input type="checkbox" id="e-chx-${i}" value="${esc(c)}" checked>${esc(c)}</label>`).join('')}</div></div>`;
+  let items = `<div class="field"><span class="lbl${rows ? ' req' : ''}">${rows ? '設計需求明細' : '圖片尺寸規格（選填）'}</span>${itemsEditorHTML('e', r.items)}</div>`;
+  const cols = F.rows || [];
+  items = items.replace(/class="req" data-col="(\w+)"/g, (m, c) => cols.includes(c) ? m : `data-col="${c}"`);
+  return `<form class="dw-sec" id="edit-form" data-mode="${mode}" data-cat="${esc(r.category)}" data-req="${esc(fromReq)}" novalidate>
     <div class="field"><label class="req" for="e-title">專案／檔期名稱</label><input type="text" id="e-title" value="${esc(r.title)}"></div>
-    <div class="field"><span class="lbl">使用區域／版位</span><div class="chips">${chipsHTML('e', r.channels)}${(r.channels || []).filter(c => !getChannels().includes(c)).map((c, i) => `<label class="chip"><input type="checkbox" id="e-chx-${i}" value="${esc(c)}" checked>${esc(c)}</label>`).join('')}</div></div>
-    <div class="field"><span class="lbl req">設計需求明細</span>${itemsEditorHTML('e', r.items)}</div>
-    <div class="field"><label for="e-specs-note">其他說明</label><textarea id="e-specs-note" rows="3">${esc(Array.isArray(r.items) ? (r.specsNote || '') : (r.specs || ''))}</textarea></div>
+    ${rows ? ch + items + note : note + qty + ch + items}
     <div class="row2">
       <div class="field"><label class="req" for="e-brief">資料提供日</label><input type="date" id="e-brief" value="${esc(r.briefDate)}"></div>
       <div class="field"><label class="req" for="e-due">完稿日</label><input type="date" id="e-due" value="${esc(r.dueDate)}"></div>
@@ -2771,8 +2847,9 @@ async function saveEdit(ev){
   const F = readEditForm(mode);
   if (mode !== 'limited'){
     const [items, note] = F.spec;
-    if (!F.title || !specsText(items, note, isPhysical(x.r.category, F.channels))) return fail('名稱與需求明細不能空白');
-    { const g = itemGaps(items); markItemGaps($('#e-items'), items); if (g.length) return fail('規格請填完整：' + itemGapMsg(g)); }
+    const cat = x.r.category;
+    if (!F.title || !specsText(items, note, isPhysical(cat, F.channels))) return fail(byRows(cat) ? '名稱與需求明細不能空白' : '名稱與需求說明不能空白');
+    { const cols = rowCols(cat); const g = itemGaps(items, cols); markItemGaps($('#e-items'), items, cols); if (g.length) return fail('規格請填完整：' + itemGapMsg(g)); }
     if (!parseD(F.briefDate) || !parseD(F.dueDate)) return fail('請填寫資料提供日與完稿日');
   }
   if (mode === 'full' && !F.filePaths.length) return fail('請至少填一個檔案路徑');
@@ -2801,8 +2878,9 @@ async function saveEdit(ev){
     const [items, note] = 'spec' in out ? out.spec : [cleanItems(cur.items), cur.specsNote || ''];
     upd.items = items; upd.specsNote = note;
     upd.specs = specsText(items, note, isPhysical(cur.category, upd.channels || cur.channels));
-    upd.qty = itemsTotal(items);
+    if (byRows(cur.category)) upd.qty = itemsTotal(items);
   }
+  if ('qty' in out) upd.qty = qtyOf(out.qty);
   if ('briefDate' in upd || 'dueDate' in upd){
     const bd = upd.briefDate ?? cur.briefDate, dd = upd.dueDate ?? cur.dueDate;
     if (bd !== cur.briefDate || dd !== cur.dueDate) Object.assign(upd, dateUrgPatch(cur, bd, dd));
@@ -3120,7 +3198,8 @@ function wAuto(x){
   const cap = lines => lines.length > 4 ? [...lines.slice(0, 3), `…等 ${lines.length} 項規格`] : lines;
   if (Array.isArray(r.items) && r.items.length){
     const lines = r.items.map(it => [it.name, sizeLabel(it.size, isPhysical(r.category, r.channels), it.unit), it.qty ? '×' + it.qty : ''].filter(Boolean).join(' '));
-    content = cap(lines.length > 1 ? lines.map((l, i) => `${i+1}. ${l}`) : lines).join('\n');
+    const intro = byRows(r.category) ? [] : String(r.specsNote || '').split(/\n+/).filter(Boolean);
+    content = cap([...intro, ...(lines.length > 1 ? lines.map((l, i) => `${i+1}. ${l}`) : lines)]).join('\n');
   } else if (r.specs && !x.manual) content = cap(String(r.specs).split(/\n+/).filter(Boolean)).join('\n');
   else content = `${CAT[r.category]?.zh || ''}${num(r.qty, 1) > 1 ? ' ×' + num(r.qty, 1) : ''}`;
   const L = S.load.has(x.id) ? normLoad(S.load.get(x.id)) : null;
@@ -3695,6 +3774,7 @@ function triageHTML(){
   if (!x) return `<div class="dw-head"><h3 id="dw-title">評估時程</h3><button class="btn sm x" data-act="close">關閉</button></div><div class="dw-body"><p class="muted">找不到這件工作。</p></div>`;
   const r = x.r; const unit = CAT[r.category]?.unit || '件';
   const lines = Array.isArray(r.items) && r.items.length ? r.items.map(it => [it.name, it.size, it.qty ? '×' + it.qty : ''].filter(Boolean).join(' ')) : String(r.specs || '').split(/\n+/).filter(Boolean);
+  if (!byRows(r.category) && Array.isArray(r.items) && r.items.length) lines.unshift(...String(r.specsNote || '').split(/\n+/).filter(Boolean));
   const spec = lines.slice(0, 4).map(esc).join('<br>') + (lines.length > 4 ? `<br><span class="muted">…等 ${lines.length} 項</span>` : '');
   const before = capData(), after = capData({id, patch:{estHours:T.sel, window:{start:T.start, end:T.end}}});
   const pv = after.weeks.map((w, i) => `<div class="pv"><span style="min-width:72px">${esc(w.label)}</span>${bandChip(before.weeks[i].band)}<span aria-hidden="true">→</span>${bandChip(w.band)}<span class="muted">${availLabel(w.avail)}</span></div>`).join('');
@@ -4154,7 +4234,7 @@ document.addEventListener('click', ev => {
     const rowsEl = $$('.it-row', box); let row = rowsEl[rowsEl.length - 1];
     if (!row || $('.it-name', row).value.trim() || $('.it-size', row).value.trim()) row = addItemRow(box);
     $('.it-name', row).value = p[1]; applyPresetSize(row, p);
-    const chs = $$('.b-chips input', blk); if (!chs.some(i => i.checked && p[0].includes(i.value))){ const ch = chs.find(i => p[0].includes(i.value)); if (ch){ ch.checked = true; updateSizeHints(); } }
+    const chs = $$('.b-chips input', blk); if (!chs.some(i => i.checked && p[0].includes(i.value))){ const ch = chs.find(i => p[0].includes(i.value)); if (ch){ ch.checked = true; renderPresets(blk); updateSizeHints(); } }
     $('.it-qty', row).focus();
     patchStub(); saveDraft(); return;
   }
@@ -4178,6 +4258,10 @@ document.addEventListener('click', ev => {
       setTimeout(() => { if (a.isConnected){ a.dataset.armed = ''; a.textContent = '移除'; a.classList.remove('danger'); } }, 3000); return;
     }
     el.remove(); syncBlocks(); showErrors({}); patchStub(); saveDraft(); return;
+  }
+  if (act === 'blk-spec'){
+    const el = a.closest('.blk'); $('.b-spec', el).dataset.open = '1'; applyCat(el); renderPresets(el); updateSizeHints();
+    $('.it-name', el)?.focus(); saveDraft(); return;
   }
   if (act === 'blk-cat'){ const w = a.closest('.cat-wrap'); $('.cats', w).classList.remove('picked'); a.hidden = true; ($('.b-cat:checked', w) || $('.b-cat', w))?.focus(); return; }
   if (act === 'blk-dates'){
