@@ -266,6 +266,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .lk-row{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:center}
 .links>.btn{justify-self:start}
 .lk-in{font-size:13px!important}
+.lk-row>.err{grid-column:1/-1;margin-top:-4px}
 .linklist{display:grid;gap:6px;min-width:0}
 .linklist a{overflow-wrap:anywhere}
 /* spec line items */
@@ -1250,7 +1251,7 @@ function formHTML(){
       <section class="card fsec">
         <h3 class="fs-h">資料與備註</h3>
         <div class="field"><span class="lbl req">檔案路徑</span>${linksEditorHTML('f-paths', [], PATH_PH)}<span class="hint">素材、文案所在的位置，可填網芳路徑（\\\\開頭）或雲端連結；有多個位置請按「新增一筆」。</span><span class="err" data-err="path" hidden></span></div>
-        <div class="field"><span class="lbl">參考連結</span>${linksEditorHTML('f-links', [], LINK_PH)}<span class="hint">參考範例、過往設計等，選填，格式不限。</span></div>
+        <div class="field"><span class="lbl">參考連結</span>${linksEditorHTML('f-links', [], LINK_PH)}<span class="hint">參考範例、過往設計等，選填，可填網址或網芳路徑。</span></div>
         <div class="field"><label for="f-notes">備註</label><textarea id="f-notes" rows="3" placeholder="其他需要設計知道的事"></textarea></div>
       </section>
     </div>
@@ -1423,6 +1424,9 @@ function validate(f){
   const sup = f.blocks.some(b => { const li = leadInfo(f.briefDate, b.dueDate); return li && li.urg === 'super' && !li.backfill; });
   if (sup && !f.approved) e.approve = `特急件需勾選已取得 ${S.settings.approver || '主管'} 同意`;
   if (!f.filePaths.length) e.path = '請至少填一個檔案路徑';
+  [['pathfmt', f.filePaths, '檔案路徑'], ['linkfmt', f.refLinks, '參考連結']].forEach(([key, list, name]) => {
+    const n = list.filter(linkError).length; if (n) e[key] = `${name}有 ${n} 筆格式不符`;
+  });
   return e;
 }
 function showErrors(e){
@@ -1437,7 +1441,8 @@ function showErrors(e){
     $('.cats', el).classList.toggle('invalid', !!e[k + 'category']);
     $('.b-chips', el).classList.toggle('invalid', !!e[k + 'channels']);
   });
-  const fp0 = $('#f-paths .lk-in'); if (fp0) fp0.setAttribute('aria-invalid', e.path ? 'true' : 'false');
+  $$('#f-paths .lk-in, #f-links .lk-in').forEach(checkLinkInput);
+  const fp0 = $('#f-paths .lk-in'); if (fp0 && e.path) fp0.setAttribute('aria-invalid', 'true');
   const map = {planner:'f-planner', title:'f-title', brief:'f-brief', due:'f-due'};
   for (const [k, id] of Object.entries(map)){ const el = $('#' + id); if (el) el.setAttribute('aria-invalid', e[k] ? 'true' : 'false'); }
   const box = $('.js-errbox', sec); const msgs = Object.values(e);
@@ -1752,7 +1757,56 @@ const LINK_PH = '網址或網芳路徑';
 const asList = (arr, one) => (Array.isArray(arr) && arr.length ? arr : (one ? [one] : [])).map(u => String(u || '').trim()).filter(Boolean);
 function linkRowHTML(v, ph){ return `<div class="lk-row"><input type="text" class="lk-in mono" value="${esc(v || '')}" placeholder="${esc(ph || '')}" spellcheck="false" aria-label="路徑或連結"><button type="button" class="it-del" data-act="link-del" aria-label="移除這筆">×</button></div>`; }
 function linksEditorHTML(id, list, ph){ const rows = list && list.length ? list : ['']; return `<div class="links" id="${id}"><div class="lk-rows">${rows.map(u => linkRowHTML(u, ph)).join('')}</div><button type="button" class="btn sm" data-act="link-add" data-ph="${esc(ph)}">＋ 新增一筆</button></div>`; }
-function readLinks(box){ return box ? $$('.lk-in', box).map(i => i.value.trim()).filter(Boolean) : []; }
+function readLinks(box){ return box ? $$('.lk-in', box).map(i => cleanLink(i.value)).filter(Boolean) : []; }
+
+/* ---------------- 路徑／連結的輸入限制 ---------------- */
+// 去掉前後空白，以及 Windows「複製路徑」帶的引號
+function cleanLink(v){
+  const s = String(v || '').trim(); const m = /^["“](.*)["”]$/.exec(s);
+  return m ? m[1].trim() : s;
+}
+// 回傳不通過的原因；空字串＝通過
+function linkError(v){
+  const s = cleanLink(v); if (!s) return '';
+  if (/[\u0000-\u001F\u007F]/.test(s)) return '夾帶了 Tab 或換行等看不見的字元，請刪掉後重新輸入';
+  const list = a => [...new Set(a)].map(c => /\s/.test(c) ? '空格' : c).join(' ');
+  if (/^https?:\/\//i.test(s)){
+    if (/^https?:\/\/([\/?#]|$)/i.test(s)) return '網址不完整';
+    const bad = s.match(/[\s<>"^`|\\]/g);
+    return bad ? `網址不能有：${list(bad)}` : '';
+  }
+  if (s.startsWith('\\\\')){
+    const rest = s.slice(2);
+    if (!rest || rest.startsWith('\\')) return '網芳路徑缺少伺服器名稱';
+    const bad = rest.match(/[<>:"\/|?*]/g);
+    return bad ? `網芳路徑不能有：${list(bad)}` : '';
+  }
+  return '請填 http://、https:// 開頭的網址，或 \\\\ 開頭的網芳路徑';
+}
+// 單一路徑欄：整理內容、在下方顯示原因。修改需求時，原本就存著且沒動過的那筆不檢查
+function checkLinkInput(inp){
+  const kept = !!inp.closest('#edit-form') && inp.value === inp.defaultValue;
+  if (!kept) inp.value = cleanLink(inp.value);
+  const msg = kept ? '' : linkError(inp.value);
+  showLinkError(inp, msg);
+  return msg;
+}
+function showLinkError(inp, msg){
+  const row = inp.closest('.lk-row'); let el = $('.err', row);
+  if (!el){ if (!msg){ inp.setAttribute('aria-invalid', 'false'); return; } el = document.createElement('span'); el.className = 'err'; row.appendChild(el); }
+  el.textContent = msg; el.hidden = !msg; inp.setAttribute('aria-invalid', String(!!msg));
+}
+// 交件位置（一行一筆）：只檢查新增或改過的行
+function checkDeliverLinks(el){
+  const old = new Set(el.defaultValue.split('\n').map(l => l.trim()).filter(Boolean));
+  const lines = el.value.split('\n').map(l => old.has(l.trim()) ? l.trim() : cleanLink(l));
+  let msg = '';
+  lines.filter(Boolean).forEach((l, i) => { if (!msg && !old.has(l)){ const m = linkError(l); if (m) msg = `第 ${i + 1} 筆：${m}`; } });
+  el.value = lines.join('\n');
+  const box = $('.js-olink-err'); if (box){ box.textContent = msg; box.hidden = !msg; }
+  el.setAttribute('aria-invalid', String(!!msg));
+  return msg;
+}
 function linkListHTML(list, hs){
   return `<div class="linklist">${list.map(u => { const w = safeUrl(u);
     return `<div class="path${hlState(hs, u) !== undefined ? ' hl' : ''}">${w ? `<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w)}</a>` : `<code>${esc(u)}</code>`}<button class="btn sm" data-act="copy" data-text="${esc(u)}">複製</button></div>`; }).join('')}${list.some(u => !safeUrl(u)) ? '<span class="hint">網芳路徑請複製後，貼到檔案總管的網址列開啟。</span>' : ''}${goneHTML(hs, '已移除')}</div>`;
@@ -2853,6 +2907,10 @@ async function saveEdit(ev){
     if (!parseD(F.briefDate) || !parseD(F.dueDate)) return fail('請填寫資料提供日與完稿日');
   }
   if (mode === 'full' && !F.filePaths.length) return fail('請至少填一個檔案路徑');
+  for (const [id, name] of [['e-paths', '檔案路徑'], ['e-links', '參考連結']]){
+    const msgs = $$('#' + id + ' .lk-in').map(checkLinkInput);
+    const i = msgs.findIndex(Boolean); if (i >= 0) return fail(`${name}第 ${i + 1} 筆：${msgs[i]}`);
+  }
   const reason = mode === 'owner' ? (fromReq ? 'planner' : v('e-reason')) : '';
   if (S.demo){ toast('範例模式不會儲存'); return; }
   if (!S.db) return;
@@ -2922,7 +2980,7 @@ function ownerDrawer(x){
     <div class="js-stage-hint"></div>
     <div class="field js-del-f" hidden><label for="o-delivered">交件日</label><input type="date" id="o-delivered" value="${esc(t.deliveredDate || '')}"><span class="hint">改為「完成」時自動帶入今天，可修改。</span></div>
     <div class="field"><label for="o-reply">給企劃的回覆</label><textarea id="o-reply" rows="2" placeholder="例：初稿 12/2 提供，需補商品去背圖">${esc(t.reply || '')}</textarea></div>
-    <div class="field"><label for="o-link">交件位置</label><textarea id="o-link" rows="2" class="mono" style="font-size:13px" spellcheck="false" placeholder="網芳路徑或雲端連結，多個位置請換行&#10;例：\\\\everrich.net\\nas14\\…\\@完稿">${esc(t.deliverLink || '')}</textarea></div>
+    <div class="field"><label for="o-link">交件位置</label><textarea id="o-link" rows="2" class="mono" style="font-size:13px" spellcheck="false" placeholder="網芳路徑或雲端連結，多個位置請換行&#10;例：\\\\everrich.net\\nas14\\…\\@完稿">${esc(t.deliverLink || '')}</textarea><span class="err js-olink-err" hidden></span></div>
     ${kpiCoreHTML(k)}
     ${moreHTML('own-more', '預計交件日、難度、工作量點數、實際工時、考核統計、私人備註', [t.eta, ...kpiMoreFilled(k)], `
       <div class="field"><label for="o-eta">預計交件日 <span class="tag">企劃看得到</span></label><input type="date" id="o-eta" value="${esc(t.eta || '')}"><span class="hint">和完稿日不同時才需要填。</span></div>
@@ -2983,6 +3041,8 @@ async function saveOwner(ev){
   const st = $('#o-status') ? v('o-status') : x.t.status || 'Open';
   let delivered = v('o-delivered');
   if (st === 'Done' && !delivered){ delivered = fmtD(today0()); }
+  const linkEl = $('#o-link'); const linkMsg = linkEl ? checkDeliverLinks(linkEl) : '';
+  if (linkMsg){ toast('交件位置' + linkMsg); linkEl.focus(); return; }
   const link = v('o-link');
   const trackPatch = {status:st, stage:v('o-stage'), eta:v('o-eta'), deliveredDate:delivered, reply:v('o-reply'), deliverLink:link};
   const kpiPatch = readKpiFields();
@@ -4384,6 +4444,8 @@ document.addEventListener('change', ev => {
   const t = ev.target;
   if (t.dataset && t.dataset.capRem){ if (t.value !== '') setRemaining(t.dataset.capRem, num(t.value)).then(() => { t.blur(); renderCapacity(); }); return; }
   if (t.dataset && t.dataset.capLock){ const id = t.dataset.capLock; const L = normLoad(S.load.get(id)); const alloc = {...L.alloc}; if (t.value === '') delete alloc[t.dataset.week]; else alloc[t.dataset.week] = Math.max(0, num(t.value)); writeLoad(id, {alloc}).then(ok => { if (ok){ toast('已更新投入時數'); t.blur(); renderCapacity(); } }); return; }
+  if (t.classList && t.classList.contains('lk-in')) checkLinkInput(t);
+  if (t.id === 'o-link') checkDeliverLinks(t);
   if (t.id === 'o-status' || t.id === 'm-status'){ drawerSync('status'); }
   else if (t.id === 'o-delivered' || t.id === 'm-delivered'){ drawerSync('delivered'); }
   else if (t.id === 'o-stage' || t.id === 'm-stage' || t.id === 'm-due'){ drawerSync(); }
@@ -4416,6 +4478,7 @@ document.addEventListener('change', ev => {
 });
 document.addEventListener('input', ev => {
   const t = ev.target;
+  if (t.classList && t.classList.contains('lk-in') && t.getAttribute('aria-invalid') === 'true') showLinkError(t, linkError(t.value));
   if (t.classList && (t.classList.contains('it-size') || t.classList.contains('it-name'))){
     const row = t.closest('.it-row'); if (row && t.classList.contains('it-size') && !t.value.trim()){ delete row.dataset.uset; row.dataset.unit = ''; }
     if (t.classList.contains('it-size')) delete t.dataset.auto;
